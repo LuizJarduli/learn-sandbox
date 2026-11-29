@@ -192,6 +192,115 @@ export class ProgressStore {
       );
   }
 
+  getLessonProgress(trackId: string, unitId: string, lessonId: string): LessonProgressRecord | null {
+    const row = this.db
+      .prepare(
+        `SELECT track_id, unit_id, lesson_id, status, attempts, last_score, completed_at
+         FROM lesson_progress
+         WHERE track_id = ? AND unit_id = ? AND lesson_id = ?`,
+      )
+      .get(trackId, unitId, lessonId) as
+      | {
+          track_id: string;
+          unit_id: string;
+          lesson_id: string;
+          status: 'not_started' | 'in_progress' | 'completed';
+          attempts: number;
+          last_score: number | null;
+          completed_at: string | null;
+        }
+      | undefined;
+
+    if (!row) return null;
+    return {
+      trackId: row.track_id,
+      unitId: row.unit_id,
+      lessonId: row.lesson_id,
+      status: row.status,
+      attempts: row.attempts,
+      lastScore: row.last_score,
+      completedAt: row.completed_at,
+    };
+  }
+
+  getCodeDrafts(trackId: string, unitId: string, lessonId: string): Record<string, string> {
+    const rows = this.db
+      .prepare(
+        `SELECT file_path, content
+         FROM code_drafts
+         WHERE track_id = ? AND unit_id = ? AND lesson_id = ?`,
+      )
+      .all(trackId, unitId, lessonId) as Array<{ file_path: string; content: string }>;
+
+    const drafts: Record<string, string> = {};
+    for (const row of rows) {
+      drafts[row.file_path] = row.content;
+    }
+    return drafts;
+  }
+
+  saveCodeDraft(input: {
+    trackId: string;
+    unitId: string;
+    lessonId: string;
+    filePath: string;
+    content: string;
+    updatedAt?: string;
+  }): void {
+    const updatedAt = input.updatedAt ?? new Date().toISOString();
+    this.db
+      .prepare(
+        `INSERT INTO code_drafts (track_id, unit_id, lesson_id, file_path, content, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT(track_id, unit_id, lesson_id, file_path) DO UPDATE SET
+           content = excluded.content,
+           updated_at = excluded.updated_at`,
+      )
+      .run(input.trackId, input.unitId, input.lessonId, input.filePath, input.content, updatedAt);
+  }
+
+  deleteCodeDrafts(trackId: string, unitId: string, lessonId: string): void {
+    this.db
+      .prepare(
+        `DELETE FROM code_drafts
+         WHERE track_id = ? AND unit_id = ? AND lesson_id = ?`,
+      )
+      .run(trackId, unitId, lessonId);
+  }
+
+  recordLessonOutcome(input: {
+    trackId: string;
+    unitId: string;
+    lessonId: string;
+    passed: boolean;
+    score: number;
+    estimatedMinutes: number;
+    now?: Date;
+  }): LessonProgressRecord {
+    const now = input.now ?? new Date();
+    const existing = this.getLessonProgress(input.trackId, input.unitId, input.lessonId);
+    const previouslyCompleted = existing?.status === 'completed';
+    const nextStatus = input.passed || previouslyCompleted ? 'completed' : 'in_progress';
+    const nextRecord: LessonProgressRecord = {
+      trackId: input.trackId,
+      unitId: input.unitId,
+      lessonId: input.lessonId,
+      status: nextStatus,
+      attempts: (existing?.attempts ?? 0) + 1,
+      lastScore: input.score,
+      completedAt: input.passed ? (existing?.completedAt ?? now.toISOString()) : (existing?.completedAt ?? null),
+    };
+
+    this.upsertLessonProgress(nextRecord);
+    this.recordStudyActivity({
+      minutes: input.passed ? (previouslyCompleted ? 2 : input.estimatedMinutes) : 2,
+      completedLesson: input.passed && !previouslyCompleted,
+      date: todayIsoDate(now),
+    });
+
+    return nextRecord;
+  }
+
   getOverview(now = new Date()): ProgressOverview {
     const preferences = this.getPreferences();
     const today = todayIsoDate(now);

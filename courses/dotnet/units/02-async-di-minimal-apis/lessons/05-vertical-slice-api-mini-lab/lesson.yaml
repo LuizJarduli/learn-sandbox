@@ -1,0 +1,38 @@
+id: 05-vertical-slice-api-mini-lab
+unitId: 02-async-di-minimal-apis
+trackId: dotnet
+kind: mini-lab
+exerciseKind: dotnet-code
+title:
+  en: "Mini-Lab: Vertical-Slice Minimal API & DI Tests"
+  pt-br: "Mini-Lab: Minimal API em Fatia Vertical & Testes de DI"
+summary:
+  en: "Wire a service, IOptions config, and endpoint handler with passing xUnit tests."
+  pt-br: "Conecte um serviço, configuração IOptions e handler de endpoint com testes xUnit passando."
+estimatedMinutes: 15
+docLinks:
+  - title:
+      en: "Integration tests in ASP.NET Core"
+      pt-br: "Testes de integração no ASP.NET Core"
+    url: https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests
+  - title:
+      en: "Dependency injection in ASP.NET Core"
+      pt-br: "Injeção de dependência no ASP.NET Core"
+    url: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection
+hints:
+  - en: "Register the repository as Singleton (in-memory store shared across scopes in this lab) and `ITaskService` as Scoped, plus `services.Configure<TaskOptions>(...)`."
+    pt-br: "Registre o repositório como Singleton (store em memória compartilhado neste lab) e `ITaskService` como Scoped, além de `services.Configure<TaskOptions>(...)`."
+  - en: "Enforce `MaxOpenTasks` from `IOptions<TaskOptions>` inside `TaskService.CreateAsync` and propagate `CancellationToken`."
+    pt-br: "Aplique `MaxOpenTasks` vindo de `IOptions<TaskOptions>` em `TaskService.CreateAsync` e propague `CancellationToken`."
+concepts:
+  - di-lifetimes
+  - options-pattern
+  - minimal-apis
+  - async-await-task
+dotnet:
+  useAspNetCore: true
+  editableFiles:
+    - TaskOptions.cs
+    - TaskService.cs
+    - TaskEndpoints.cs
+  entryFile: TaskService.cs

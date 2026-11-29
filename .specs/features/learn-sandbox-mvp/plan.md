@@ -132,12 +132,12 @@ Learn Sandbox ships complete **Foundations -> Practitioner -> Architect** roadma
 **Delivery:** Complete Angular.dev/SvelteKit-style split-pane Lesson & Mini-Lab workspace with CodeMirror 6 Darcula multi-file editor, bottom Run/Test Console, warm-cached local `dotnet test` runner, scenario drill evaluator, draft persistence across language switches, and **2 fully playable `.NET` Units** (C# & .NET Mental Model + Async/DI/Minimal APIs, each with bilingual prose, official Microsoft Docs links, interactive C# exercises, and a multi-file Mini-Lab).
 **Blocked by:** 01 - Repo Foundation, Agent Setup, Darcula Design System & Bilingual Roadmap Shell
 **Acceptance criteria:**
-- [ ] Split-pane Lesson route loads bilingual `content.en.md` / `content.pt-br.md`, official doc citations, hints, Reset, and Reveal Solution alongside a multi-file Darcula CodeMirror editor that auto-saves drafts to SQLite.
-- [ ] `.NET` runner prepares a warm NuGet cache, executes `dotnet test` in an isolated temp dir with a 30s timeout and output cap, returns structured compiler/xUnit diagnostics, and cleans up temp directories reliably.
-- [ ] Scenario & code-reading drills evaluate answers deterministically with immediate bilingual explanations.
-- [ ] `.NET` Track Units 01 and 02 (~12–14 steps including 2 multi-file Mini-Labs) ship complete; `pnpm run validate:courses` proves every `starter/` fails initially and every `solution/` passes `dotnet test`.
-**Skills & tools:** `react-best-practices`, `react-composition-patterns`, `no-passthrough-components`, `tdd`, `.agents/rules/code-elegance.md`, `.agents/rules/security-and-owasp.md`
-**Gate:** `pnpm test && pnpm run validate:courses && pnpm run build` passing.
+- [x] Split-pane Lesson route loads bilingual `content.en.md` / `content.pt-br.md`, official doc citations, hints, Reset, and Reveal Solution alongside a multi-file Darcula CodeMirror editor that auto-saves drafts to SQLite.
+- [x] `.NET` runner prepares a warm NuGet cache, executes `dotnet test` in an isolated temp dir with a 30s timeout and output cap, returns structured compiler/xUnit diagnostics, and cleans up temp directories reliably.
+- [x] Scenario & code-reading drills evaluate answers deterministically with immediate bilingual explanations.
+- [x] `.NET` Track Units 01 and 02 (~12–14 steps including 2 multi-file Mini-Labs) ship complete; `pnpm run validate:courses` proves every `starter/` fails initially and every `solution/` passes `dotnet test`.
+**Skills & tools:** `react-best-practices`, `react-composition-patterns`, `no-passthrough-components`, `tdd`, `impeccable`, `agent-browser`, `.agents/rules/code-elegance.md`, `.agents/rules/ui-and-design-system.md`, `.agents/rules/security-and-owasp.md`
+**Gate:** `pnpm test && pnpm run validate:courses && pnpm run build` passing, plus `impeccable detect --json` returning `[]` and `agent-browser` desktop + mobile UX/UI verification passing.
 **Isolation & security:** `.NET` runner executes strictly inside ephemeral temp dirs with path-traversal rejection, 30s execution timeout, and offline `--no-restore` against the local NuGet cache; Vitest runner tests use isolated temp fixtures and never touch global user NuGet/SDK config.
 **Contract & route impact:** Adds `GET /api/tracks/:trackId/units/:unitId/lessons/:lessonId`, `PUT /api/progress/draft`, `POST /api/runner/dotnet`, `POST /api/runner/scenario`, and SPA route `/tracks/:trackId/units/:unitId/lessons/:lessonId`.
 
@@ -152,8 +152,8 @@ Learn Sandbox ships complete **Foundations -> Practitioner -> Architect** roadma
 - [ ] Checkpoint Exams run for both `.NET` and `Azure` Units 01–02, enforce the `>=80%` threshold to unlock the next Unit, and support **Test Out** on locked Units.
 - [ ] Missed drill and Checkpoint Exam items automatically create/update **Spaced Review** entries surfaced in the Studio Home "Due for Review (N)" flow without any lives/hearts penalty.
 - [ ] `Azure` Track Units 01 and 02 (~12–14 steps including 2 Bicep/architecture Mini-Labs and Checkpoint Exams for all 4 playable Units) pass `pnpm run validate:courses`.
-**Skills & tools:** `react-best-practices`, `react-composition-patterns`, `tdd`, `impeccable`, `.agents/rules/code-elegance.md`, `.agents/rules/security-and-owasp.md`
-**Gate:** `pnpm test && pnpm run validate:courses && pnpm run build` passing, plus `impeccable detect --json` returning `[]`.
+**Skills & tools:** `react-best-practices`, `react-composition-patterns`, `tdd`, `impeccable`, `agent-browser`, `.agents/rules/code-elegance.md`, `.agents/rules/ui-and-design-system.md`, `.agents/rules/security-and-owasp.md`
+**Gate:** `pnpm test && pnpm run validate:courses && pnpm run build` passing, plus `impeccable detect --json` returning `[]` and `agent-browser` desktop + mobile UX/UI verification passing.
 **Isolation & security:** Zero cloud credentials or live Azure CLI mutations (`az bicep build` runs strictly offline on temp files); Vitest covers both present and absent `az bicep` executable states via a local fake CLI seam.
 **Contract & route impact:** Adds `POST /api/runner/azure`, `POST /api/exams/:trackId/:unitId/submit`, `POST /api/units/:trackId/:unitId/test-out`, `GET /api/review/due`, `POST /api/review/:itemId/answer`, and SPA routes `/tracks/:trackId/units/:unitId/exam` and `/review`.
 
@@ -168,8 +168,8 @@ Learn Sandbox ships complete **Foundations -> Practitioner -> Architect** roadma
 - [ ] `.agents/skills/course-author/SKILL.md` documents the exact folder schema, bilingual conventions, and verification commands for agent-driven roadmap expansion.
 - [ ] Clicking **Expand Roadmap** spawns local `agy` writing into `.learn-sandbox/drafts/<jobId>/`, streams live SSE progress with working Cancel, runs automated `validate:courses` checks on the draft, and lets the user inspect a diff summary before **Approve & Apply** or **Rollback** (plus **Copy Agent Prompt** fallback).
 - [ ] Playwright E2E suite proves the end-to-end user journey (Studio Home resume, EN/pt-BR toggle, `.NET` Mini-Lab fix & pass, Azure Bicep/scenario check, Checkpoint Exam unlock + Spaced Review, Notebook Source upload + fake-`agy` Expansion Draft Apply).
-**Skills & tools:** `react-best-practices`, `modern-web-guidance`, `tdd`, `impeccable`, `.agents/rules/code-elegance.md`, `.agents/rules/security-and-owasp.md`
-**Gate:** `pnpm test && pnpm run validate:courses && pnpm run test:e2e && pnpm run build` passing, plus `impeccable detect --json` returning `[]`.
+**Skills & tools:** `react-best-practices`, `modern-web-guidance`, `tdd`, `impeccable`, `agent-browser`, `.agents/rules/code-elegance.md`, `.agents/rules/ui-and-design-system.md`, `.agents/rules/security-and-owasp.md`
+**Gate:** `pnpm test && pnpm run validate:courses && pnpm run test:e2e && pnpm run build` passing, plus `impeccable detect --json` returning `[]` and `agent-browser` desktop + mobile UX/UI verification passing.
 **Isolation & security:** `agy` subprocess runs with strict working/staging directory boundaries, path-traversal guards on apply/rollback, and configurable timeout + `SIGTERM` cancellation; Vitest and Playwright isolate subprocess spawning via a deterministic fake `agy` executable without calling live LLMs.
 **Contract & route impact:** Adds `GET /api/notebook/:trackId`, `POST /api/notebook/:trackId/sources`, `POST /api/notebook/:trackId/expand`, `GET /api/notebook/jobs/:jobId/stream` (SSE), `POST /api/notebook/jobs/:jobId/cancel|apply|rollback`, and `/tracks/:trackId/notebook` route.
 

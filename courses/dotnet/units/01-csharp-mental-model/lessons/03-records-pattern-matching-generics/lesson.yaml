@@ -1,0 +1,35 @@
+id: 03-records-pattern-matching-generics
+unitId: 01-csharp-mental-model
+trackId: dotnet
+kind: lesson
+exerciseKind: dotnet-code
+title:
+  en: "Records, Pattern Matching & Generics"
+  pt-br: "Records, Pattern Matching & Generics"
+summary:
+  en: "Model immutable domain states with C# records and exhaustive switch expressions."
+  pt-br: "Modele estados de domínio imutáveis com records em C# e switch expressions exaustivos."
+estimatedMinutes: 12
+docLinks:
+  - title:
+      en: "Records in C#"
+      pt-br: "Records em C#"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record
+  - title:
+      en: "Pattern Matching Overview"
+      pt-br: "Visão Geral de Pattern Matching"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/functional/pattern-matching
+hints:
+  - en: "Use `record` value equality (`a == b`) and non-destructive `with` expressions (`tier with { ... }`)."
+    pt-br: "Use igualdade por valor de `record` (`a == b`) e expressões não-destrutivas `with`."
+  - en: "Combine `switch` expression property patterns such as `{ Tier: PlanTier.Enterprise, Seats: >= 10 } => 0.25m`."
+    pt-br: "Combine property patterns em `switch` expressions como `{ Tier: PlanTier.Enterprise, Seats: >= 10 } => 0.25m`."
+concepts:
+  - records
+  - pattern-matching
+  - generics
+dotnet:
+  useAspNetCore: false
+  editableFiles:
+    - DiscountPolicy.cs
+  entryFile: DiscountPolicy.cs

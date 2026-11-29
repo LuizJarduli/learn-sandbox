@@ -18,6 +18,7 @@ export interface StudioState {
   switchTrack: (trackId: string) => Promise<void>;
   toggleLocale: () => Promise<void>;
   toggleTheme: () => Promise<void>;
+  refreshOverview: () => Promise<void>;
   exportProgressJson: () => Promise<string>;
   importProgressJson: (rawJson: string) => Promise<boolean>;
   clearStatusBanner: () => void;
@@ -117,6 +118,11 @@ export function useStudioState(): StudioState {
     await persistPreferences({ theme: nextTheme });
   }, [persistPreferences, progress?.preferences.theme]);
 
+  const refreshOverview = useCallback(async () => {
+    const overview = await fetchJson<ProgressOverview>('/api/progress');
+    setProgress(overview);
+  }, []);
+
   const exportProgressJson = useCallback(async () => {
     const snapshot = await fetchJson<unknown>('/api/progress/export');
     return JSON.stringify(snapshot, null, 2);
@@ -159,6 +165,7 @@ export function useStudioState(): StudioState {
     switchTrack,
     toggleLocale,
     toggleTheme,
+    refreshOverview,
     exportProgressJson,
     importProgressJson,
     clearStatusBanner,

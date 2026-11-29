@@ -1,0 +1,37 @@
+id: 05-order-pricing-mini-lab
+unitId: 01-csharp-mental-model
+trackId: dotnet
+kind: mini-lab
+exerciseKind: dotnet-code
+title:
+  en: "Mini-Lab: Typed Order-Pricing Domain Pipeline"
+  pt-br: "Mini-Lab: Pipeline de Domínio de Preços Tipado"
+summary:
+  en: "Build a multi-file C# pricing engine using records, pattern matching, and LINQ verified by xUnit."
+  pt-br: "Construa um motor de preços multi-arquivo em C# com records, pattern matching e LINQ validado com xUnit."
+estimatedMinutes: 15
+docLinks:
+  - title:
+      en: "Unit testing C# with dotnet test and xUnit"
+      pt-br: "Testes unitários em C# com dotnet test e xUnit"
+    url: https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-with-dotnet-test
+  - title:
+      en: "Decimal numeric type (financial precision in C#)"
+      pt-br: "Tipo numérico decimal (precisão financeira em C#)"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/floating-point-numeric-types
+hints:
+  - en: "Keep all money calculations in `decimal` (never `double`) and round with `Math.Round(value, 2, MidpointRounding.AwayFromZero)`."
+    pt-br: "Mantenha cálculos financeiros em `decimal` e arredonde com `Math.Round(value, 2, MidpointRounding.AwayFromZero)`."
+  - en: "Compute subtotal via `items.Sum(item => item.UnitPrice * item.Quantity)`, apply tier + coupon discount, then compute regional tax on the discounted amount."
+    pt-br: "Calcule o subtotal via `items.Sum(...)`, aplique desconto de tier + cupom e aplique o imposto regional sobre o valor já com desconto."
+concepts:
+  - records
+  - pattern-matching
+  - linq-deferred-execution
+  - decimal-precision
+dotnet:
+  useAspNetCore: false
+  editableFiles:
+    - Models.cs
+    - PricingEngine.cs
+  entryFile: PricingEngine.cs

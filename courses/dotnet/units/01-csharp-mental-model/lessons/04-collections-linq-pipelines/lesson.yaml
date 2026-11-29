@@ -1,0 +1,34 @@
+id: 04-collections-linq-pipelines
+unitId: 01-csharp-mental-model
+trackId: dotnet
+kind: lesson
+exerciseKind: dotnet-code
+title:
+  en: "Collections, IEnumerable<T> & Deferred LINQ"
+  pt-br: "Coleções, IEnumerable<T> & LINQ Lazy"
+summary:
+  en: "Compare JS array chaining to deferred LINQ execution and avoid accidental multiple enumeration."
+  pt-br: "Compare encadeamento de arrays JS com execução lazy do LINQ e evite enumeração múltipla acidental."
+estimatedMinutes: 12
+docLinks:
+  - title:
+      en: "Language Integrated Query (LINQ)"
+      pt-br: "Language Integrated Query (LINQ)"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/linq/
+  - title:
+      en: "Classification of Standard Query Operators by Manner of Execution"
+      pt-br: "Execução Adiada vs Imediata no LINQ"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/linq/standard-query-operators/
+hints:
+  - en: "Materialize an incoming `IEnumerable<T>` once with `.Where(...).ToList()` before checking `.Count` and aggregating."
+    pt-br: "Materialize um `IEnumerable<T>` uma única vez com `.Where(...).ToList()` antes de checar `.Count` e agregar."
+  - en: "Use `GroupBy(x => x.Service)` + `Select(...)` + `OrderByDescending(x => x.TotalErrors)` to summarize top failing services."
+    pt-br: "Use `GroupBy(x => x.Service)` + `Select(...)` + `OrderByDescending(x => x.TotalErrors)` para resumir os serviços."
+concepts:
+  - linq-deferred-execution
+  - collections
+dotnet:
+  useAspNetCore: false
+  editableFiles:
+    - MetricsPipeline.cs
+  entryFile: MetricsPipeline.cs

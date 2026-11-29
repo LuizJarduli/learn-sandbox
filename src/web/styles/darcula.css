@@ -94,3 +94,95 @@ body,
   outline: 2px solid var(--accent-info);
   outline-offset: 2px;
 }
+
+.lesson-prose {
+  color: var(--text-primary);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.lesson-prose h1 {
+  color: var(--text-bright);
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  margin-bottom: 0.75rem;
+}
+
+.lesson-prose h2 {
+  color: var(--text-bright);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-top: 1.4rem;
+  margin-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 0.25rem;
+}
+
+.lesson-prose p,
+.lesson-prose ul,
+.lesson-prose ol {
+  margin-bottom: 0.85rem;
+}
+
+.lesson-prose ul,
+.lesson-prose ol {
+  padding-left: 1.25rem;
+}
+
+.lesson-prose li {
+  margin-bottom: 0.35rem;
+}
+
+.lesson-prose code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.84em;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  padding: 0.1rem 0.32rem;
+  color: var(--accent-checkpoint);
+}
+
+.lesson-prose pre {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.82rem;
+  background-color: var(--bg-canvas);
+  border: 1px solid var(--border-hairline);
+  border-radius: 4px;
+  padding: 0.85rem;
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+
+.lesson-prose pre code {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--text-primary);
+}
+
+.lesson-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+  font-size: 0.84rem;
+}
+
+.lesson-prose th,
+.lesson-prose td {
+  border: 1px solid var(--border-hairline);
+  padding: 0.45rem 0.6rem;
+  text-align: left;
+}
+
+.lesson-prose th {
+  background-color: var(--bg-tool);
+  color: var(--text-bright);
+  font-weight: 600;
+}
+
+.lesson-prose strong {
+  color: var(--text-bright);
+  font-weight: 600;
+}

@@ -1,0 +1,98 @@
+id: 02-di-lifetimes-captive-dependency
+unitId: 02-async-di-minimal-apis
+trackId: dotnet
+kind: lesson
+exerciseKind: scenario
+title:
+  en: "DI Lifetimes & Captive Dependencies"
+  pt-br: "Lifetimes de DI & Captive Dependencies"
+summary:
+  en: "Choose Singleton, Scoped, and Transient lifetimes and catch captive dependency bugs early."
+  pt-br: "Escolha entre Singleton, Scoped e Transient e evite bugs de captive dependency."
+estimatedMinutes: 10
+docLinks:
+  - title:
+      en: "Dependency injection in .NET"
+      pt-br: "Injeção de dependência no .NET"
+    url: https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection
+  - title:
+      en: "Dependency injection guidelines"
+      pt-br: "Diretrizes de injeção de dependência"
+    url: https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection-guidelines
+hints:
+  - en: "A longer-lived service (`Singleton`) must never hold a shorter-lived service (`Scoped`, such as EF Core `DbContext`) in its constructor."
+    pt-br: "Um serviço mais longo (`Singleton`) nunca deve receber um serviço `Scoped` (como `DbContext`) no construtor."
+  - en: "In `BackgroundService` (which is a Singleton), inject `IServiceScopeFactory` and create a scope per unit of work."
+    pt-br: "Em `BackgroundService` (Singleton), injete `IServiceScopeFactory` e crie um scope por unidade de trabalho."
+concepts:
+  - di-lifetimes
+  - captive-dependency
+  - service-scope-factory
+scenario:
+  questions:
+    - id: q1-captive-dbcontext
+      prompt:
+        en: "An ASP.NET Core app registers `AppDbContext` as `Scoped` and `OrderMetricsCache` as `Singleton` with `OrderMetricsCache(AppDbContext db)` in its constructor. What happens?"
+        pt-br: "Uma API ASP.NET Core registra `AppDbContext` como `Scoped` e `OrderMetricsCache` como `Singleton` recebendo `AppDbContext` no construtor. O que ocorre?"
+      options:
+        - id: captive-bug
+          label:
+            en: "Captive dependency bug: `DbContext` gets trapped inside the Singleton across requests, causing concurrency crashes or stale state (and scope validation throws on startup in Development)"
+            pt-br: "Bug de captive dependency: o `DbContext` fica preso no Singleton entre requests, causando falhas de concorrência/estado obsoleto (e erro na validação de escopo em Development)"
+        - id: auto-rescope
+          label:
+            en: "The DI container automatically refreshes `AppDbContext` before every method call on the Singleton"
+            pt-br: "O container de DI renova o `AppDbContext` automaticamente a cada chamada no Singleton"
+        - id: memory-free
+          label:
+            en: "It works safely as long as `AppDbContext` is `async`"
+            pt-br: "Funciona com segurança desde que o `AppDbContext` seja `async`"
+      correctOptionId: captive-bug
+      explanation:
+        en: "Injecting a `Scoped` service into a `Singleton` creates a **captive dependency**. Always match lifetimes (`Scoped` -> `Scoped`) or resolve via `IServiceScopeFactory`."
+        pt-br: "Injetar um serviço `Scoped` em um `Singleton` cria uma **captive dependency**. Alinhe os lifetimes ou resolva via `IServiceScopeFactory`."
+      conceptTag: captive-dependency
+    - id: q2-background-worker
+      prompt:
+        en: "Your `OutboxWorker : BackgroundService` (registered as `Singleton`) needs a fresh `Scoped` `IOutboxRepository` on each polling tick. What is the idiomatic fix?"
+        pt-br: "Seu `OutboxWorker : BackgroundService` (registrado como `Singleton`) precisa de um `IOutboxRepository` (`Scoped`) novo a cada ciclo. Qual é a correção idiomática?"
+      options:
+        - id: make-repo-singleton
+          label:
+            en: "Change `AppDbContext` and `IOutboxRepository` to `Singleton`"
+            pt-br: "Mudar `AppDbContext` e `IOutboxRepository` para `Singleton`"
+        - id: scope-factory
+          label:
+            en: "Inject `IServiceScopeFactory` and call `await using var scope = scopeFactory.CreateAsyncScope();` inside each loop iteration"
+            pt-br: "Injetar `IServiceScopeFactory` e abrir `await using var scope = scopeFactory.CreateAsyncScope();` a cada iteração"
+        - id: new-dbcontext
+          label:
+            en: "Call `GC.Collect()` after every poll"
+            pt-br: "Chamar `GC.Collect()` após cada ciclo"
+      correctOptionId: scope-factory
+      explanation:
+        en: "`IServiceScopeFactory.CreateAsyncScope()` creates an isolated DI scope per unit of work and disposes `Scoped` resources cleanly at the end of the `using` block."
+        pt-br: "`IServiceScopeFactory.CreateAsyncScope()` cria um escopo de DI isolado por unidade de trabalho e descarta os recursos `Scoped` ao fim do bloco `using`."
+      conceptTag: service-scope-factory
+    - id: q3-lifetime-match
+      prompt:
+        en: "Which lifetime fits a stateless HTTP request correlation/user-context accessor that should share the same instance within a single HTTP request but never across requests?"
+        pt-br: "Qual lifetime serve para um contexto de usuário/correlação que deve ser compartilhado dentro de uma única requisição HTTP, mas nunca entre requisições?"
+      options:
+        - id: transient
+          label:
+            en: "Transient"
+            pt-br: "Transient"
+        - id: scoped
+          label:
+            en: "Scoped"
+            pt-br: "Scoped"
+        - id: singleton
+          label:
+            en: "Singleton"
+            pt-br: "Singleton"
+      correctOptionId: scoped
+      explanation:
+        en: "`Scoped` creates one instance per HTTP request (or explicit DI scope). `Transient` creates a new instance on every constructor injection."
+        pt-br: "`Scoped` cria uma instância por requisição HTTP (ou escopo explícito). `Transient` cria uma nova instância a cada injeção."
+      conceptTag: di-lifetimes

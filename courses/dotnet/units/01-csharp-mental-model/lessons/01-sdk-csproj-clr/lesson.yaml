@@ -1,0 +1,106 @@
+id: 01-sdk-csproj-clr
+unitId: 01-csharp-mental-model
+trackId: dotnet
+kind: lesson
+exerciseKind: scenario
+title:
+  en: "SDK, .csproj & CLR vs Node.js"
+  pt-br: "SDK, .csproj & CLR vs Node.js"
+summary:
+  en: "Map package.json, tsconfig, and V8 directly to .csproj, NuGet, and the .NET 10 CLR."
+  pt-br: "Mapeie package.json, tsconfig e V8 diretamente para .csproj, NuGet e a CLR do .NET 10."
+estimatedMinutes: 8
+docLinks:
+  - title:
+      en: "Introduction to .NET"
+      pt-br: "Introdução ao .NET"
+    url: https://learn.microsoft.com/en-us/dotnet/core/introduction
+  - title:
+      en: ".NET Project SDK Overview (.csproj)"
+      pt-br: "Visão Geral do SDK de Projeto .NET (.csproj)"
+    url: https://learn.microsoft.com/en-us/dotnet/core/project-sdk/overview
+hints:
+  - en: "Think of .csproj as package.json + tsconfig.json combined, and global.json as .nvmrc for the .NET SDK."
+    pt-br: "Pense no .csproj como package.json + tsconfig.json juntos, e no global.json como o .nvmrc do SDK .NET."
+  - en: "Unlike Node.js interpreting JS source directly, C# compiles to IL (.dll) executed by the CLR JIT compiler."
+    pt-br: "Diferente do Node.js executando fonte JS direto, C# compila para IL (.dll) executado pelo JIT da CLR."
+concepts:
+  - clr-runtime
+  - csproj-nuget
+  - global-json-sdk-pinning
+scenario:
+  questions:
+    - id: q1-csproj-mapping
+      prompt:
+        en: "Coming from TypeScript/Node.js, which file combines your dependency list (`PackageReference`), target runtime (`net10.0`), and compiler flags (`Nullable`, `ImplicitUsings`)?"
+        pt-br: "Vindo de TypeScript/Node.js, qual arquivo combina suas dependências (`PackageReference`), runtime alvo (`net10.0`) e flags do compilador (`Nullable`, `ImplicitUsings`)?"
+      options:
+        - id: global-json
+          label:
+            en: "global.json"
+            pt-br: "global.json"
+        - id: csproj
+          label:
+            en: "The .csproj XML project file"
+            pt-br: "O arquivo XML de projeto .csproj"
+        - id: sln
+          label:
+            en: "The .sln solution file"
+            pt-br: "O arquivo de solução .sln"
+      correctOptionId: csproj
+      explanation:
+        en: "A `.csproj` file merges the role of `package.json` and `tsconfig.json`. `global.json` only pins which SDK version CLI commands use, and `.sln` groups multiple projects."
+        pt-br: "O `.csproj` une o papel do `package.json` e do `tsconfig.json`. O `global.json` apenas fixa a versão do SDK na CLI, e o `.sln` agrupa múltiplos projetos."
+      conceptTag: csproj-nuget
+    - id: q2-execution-model
+      prompt:
+        en: "What happens when you run `dotnet build` followed by `dotnet test` on a C# project?"
+        pt-br: "O que acontece quando você executa `dotnet build` seguido de `dotnet test` em um projeto C#?"
+      options:
+        - id: interpreted
+          label:
+            en: "The .NET runtime interprets raw `.cs` files line by line like Node.js without compiling"
+            pt-br: "O runtime .NET interpreta arquivos `.cs` linha a linha como Node.js sem compilar"
+        - id: il-jit
+          label:
+            en: "Roslyn compiles C# to Intermediate Language (IL) assemblies (.dll), which the CLR JIT compiles to native machine code"
+            pt-br: "O Roslyn compila C# para assemblies IL (.dll), e a CLR compila via JIT para código nativo"
+        - id: transpiled-js
+          label:
+            en: "C# is transpiled to TypeScript first and executed on V8"
+            pt-br: "C# é transpilado para TypeScript primeiro e executado na V8"
+      correctOptionId: il-jit
+      explanation:
+        en: "Roslyn produces strongly typed IL assemblies (`.dll`). At runtime the CLR loads them, verifies types, and JIT-compiles hot paths into native instructions."
+        pt-br: "O Roslyn gera assemblies IL fortemente tipados (`.dll`). Em execução, a CLR carrega esses assemblies e compila via JIT para instruções nativas."
+      conceptTag: clr-runtime
+    - id: q3-sdk-pinning
+      prompt:
+        en: "Your machine has .NET 8, 9, 10, and 11 SDKs installed. How do you guarantee CI and local teammates build with .NET 10 (`10.0.404`)?"
+        pt-br: "Sua máquina tem os SDKs .NET 8, 9, 10 e 11 instalados. Como garantir que CI e colegas usem o .NET 10 (`10.0.404`)?"
+      codeSnippet: |
+        {
+          "sdk": {
+            "version": "10.0.404",
+            "rollForward": "latestFeature"
+          }
+        }
+      codeLanguage: json
+      options:
+        - id: global-json
+          label:
+            en: "Commit a `global.json` at the repo root specifying `sdk.version`"
+            pt-br: "Commitar um `global.json` na raiz do repositório especificando `sdk.version`"
+        - id: package-lock
+          label:
+            en: "Add `engines.dotnet` inside `package.json`"
+            pt-br: "Adicionar `engines.dotnet` dentro do `package.json`"
+        - id: env-var
+          label:
+            en: "Hardcode `DOTNET_VERSION` inside `Program.cs`"
+            pt-br: "Colocar `DOTNET_VERSION` fixo dentro do `Program.cs`"
+      correctOptionId: global-json
+      explanation:
+        en: "`global.json` acts like `.nvmrc` or `.node-version` for the .NET CLI, ensuring deterministic SDK selection across machines and CI."
+        pt-br: "O `global.json` funciona como um `.nvmrc` para a CLI do .NET, garantindo seleção determinística do SDK entre máquinas e CI."
+      conceptTag: global-json-sdk-pinning

@@ -19,7 +19,7 @@ paths:
      - Doc Citations / Focus Ring: `#6897BB`
      - Error / Fail: `#BC3F3C`
 
-2. **Anti-Slop & IDE Ergonomics:**
+2. **Anti-Slop, IDE Ergonomics & Mandatory UX/UI Gate:**
    - Avoid generic SaaS gradients, excessive drop shadows, oversized rounded pill cards, or cartoonish gamification. Favor crisp 1px IDE tool-window dividers, subtle `2px`–`6px` radii, and scannable status density.
    - Keep canonical technical terms (`Middleware`, `Managed Identity`, `LINQ`, `Bicep`, `RBAC`, `Service Bus`) in English across both `en` and `pt-br` UI strings.
-   - Run `~/.agents/skills/impeccable/scripts/impeccable detect --json` on touched UI files and ensure it returns `[]`.
+   - **Mandatory UX/UI Slice Gate:** Run both `~/.agents/skills/impeccable/scripts/impeccable detect --json` (must return `[]`) AND `agent-browser` against the running local studio in a named session (inspecting desktop + mobile screenshots visually, confirming zero console/page errors and interactive flow pass, then closing the browser session).

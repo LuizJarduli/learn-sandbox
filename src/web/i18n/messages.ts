@@ -41,6 +41,28 @@ export interface StudioMessages {
   officialDocsLabel: string;
   loadingLabel: string;
   errorLoadLabel: string;
+  previousLessonLabel: string;
+  nextLessonLabel: string;
+  hintsLabel: string;
+  showHintLabel: string;
+  runTestsLabel: string;
+  runningTestsLabel: string;
+  resetCodeLabel: string;
+  revealSolutionLabel: string;
+  consoleTitle: string;
+  consoleIdleHint: string;
+  consolePassedBanner: string;
+  consoleFailedBanner: string;
+  consoleTimeoutBanner: string;
+  compilerDiagnosticsLabel: string;
+  testCasesLabel: string;
+  rawOutputLabel: string;
+  checkAnswersLabel: string;
+  checkingAnswersLabel: string;
+  scenarioScoreLabel: string;
+  draftSavedLabel: string;
+  draftSavingLabel: string;
+  lessonCompletedTag: string;
 }
 
 const MESSAGES: Record<Locale, StudioMessages> = {
@@ -81,10 +103,32 @@ const MESSAGES: Record<Locale, StudioMessages> = {
     plannedUnitHint: 'Expandable via Notebook',
     backToStudio: 'Back to Studio Home',
     lessonShellTitle: 'Lesson Workspace Preview',
-    lessonShellNote: 'Interactive split-pane Darcula editor, dotnet test runner, and scenario drills arrive in Slice 02.',
+    lessonShellNote: 'This Lesson bundle is scheduled for Slice 03 (Azure Bicep & Exams).',
     officialDocsLabel: 'Official Documentation',
     loadingLabel: 'Loading studio state from 127.0.0.1...',
     errorLoadLabel: 'Failed to load local studio API.',
+    previousLessonLabel: 'Previous',
+    nextLessonLabel: 'Next',
+    hintsLabel: 'Progressive Hints',
+    showHintLabel: 'Reveal Hint',
+    runTestsLabel: 'Run Tests',
+    runningTestsLabel: 'Running dotnet test...',
+    resetCodeLabel: 'Reset',
+    revealSolutionLabel: 'Reveal Solution',
+    consoleTitle: 'Run Console',
+    consoleIdleHint: 'Edit the C# files above and click Run Tests to execute real xUnit assertions locally.',
+    consolePassedBanner: 'All tests passed',
+    consoleFailedBanner: 'Build or test check failed',
+    consoleTimeoutBanner: 'Execution timed out at 30s',
+    compilerDiagnosticsLabel: 'Compiler Diagnostics',
+    testCasesLabel: 'xUnit Test Results',
+    rawOutputLabel: 'Raw Output',
+    checkAnswersLabel: 'Check Answers',
+    checkingAnswersLabel: 'Evaluating...',
+    scenarioScoreLabel: 'Score',
+    draftSavedLabel: 'Draft saved',
+    draftSavingLabel: 'Saving...',
+    lessonCompletedTag: 'Completed',
   },
   'pt-br': {
     brandTitle: 'learn-sandbox',
@@ -123,10 +167,32 @@ const MESSAGES: Record<Locale, StudioMessages> = {
     plannedUnitHint: 'Expansível via Notebook',
     backToStudio: 'Voltar ao Studio Home',
     lessonShellTitle: 'Prévia do Workspace da Lesson',
-    lessonShellNote: 'O editor Darcula em painel dividido, runner dotnet test e drills de cenário chegam na Fatia 02.',
+    lessonShellNote: 'Este pacote de Lesson será entregue na Fatia 03 (Azure Bicep & Exams).',
     officialDocsLabel: 'Documentação Oficial',
     loadingLabel: 'Carregando estúdio local em 127.0.0.1...',
     errorLoadLabel: 'Falha ao carregar a API local do estúdio.',
+    previousLessonLabel: 'Anterior',
+    nextLessonLabel: 'Próxima',
+    hintsLabel: 'Dicas Progressivas',
+    showHintLabel: 'Revelar Dica',
+    runTestsLabel: 'Executar Testes',
+    runningTestsLabel: 'Executando dotnet test...',
+    resetCodeLabel: 'Resetar',
+    revealSolutionLabel: 'Revelar Solução',
+    consoleTitle: 'Console de Execução',
+    consoleIdleHint: 'Edite os arquivos C# acima e clique em Executar Testes para rodar o xUnit localmente.',
+    consolePassedBanner: 'Todos os testes passaram',
+    consoleFailedBanner: 'Falha na compilação ou nos testes',
+    consoleTimeoutBanner: 'Execução excedeu o limite de 30s',
+    compilerDiagnosticsLabel: 'Diagnósticos do Compilador',
+    testCasesLabel: 'Resultados xUnit',
+    rawOutputLabel: 'Saída Bruta',
+    checkAnswersLabel: 'Validar Respostas',
+    checkingAnswersLabel: 'Avaliando...',
+    scenarioScoreLabel: 'Pontuação',
+    draftSavedLabel: 'Rascunho salvo',
+    draftSavingLabel: 'Salvando...',
+    lessonCompletedTag: 'Concluída',
   },
 };
 

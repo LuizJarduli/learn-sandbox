@@ -11,8 +11,9 @@
 - `pnpm run validate:courses` — validates `courses/` YAML manifests, bilingual parity, and exercise checks
 - `pnpm run build` — runs `tsc --noEmit && vite build`
 - `~/.agents/skills/impeccable/scripts/impeccable detect --json <files>` — UI visual & anti-slop detector
+- `agent-browser` — live browser visual, responsive, console-error, and interactive UX verification
 
-**Gate before commit or claiming completion:** `pnpm test && pnpm run validate:courses && pnpm run build` (plus `impeccable detect --json` returning `[]` when touching `src/web/**` or `DESIGN.md`).
+**Gate before commit or claiming completion:** `pnpm test && pnpm run validate:courses && pnpm run build` (plus `impeccable detect --json` returning `[]` and an `agent-browser` desktop + mobile visual/interactive pass when touching `src/web/**` or `DESIGN.md`).
 
 ## Repository & Git
 - Remote: `git@github.com:LuizJarduli/learn-sandbox.git` (GitHub Public)

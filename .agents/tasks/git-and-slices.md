@@ -12,5 +12,6 @@
    - `pnpm test` (Vitest unit, contract, and component tests)
    - `pnpm run validate:courses` (course manifests and exercise verification)
    - `pnpm run build` (`tsc --noEmit && vite build`)
-   - `~/.agents/skills/impeccable/scripts/impeccable detect --json` returning `[]` on UI slices
+   - `~/.agents/skills/impeccable/scripts/impeccable detect --json` returning `[]` on UX/UI slices
+   - `agent-browser` live UX/UI check (named session, desktop + mobile screenshots inspected, zero console errors, interactive click-through, `agent-browser close`) on UX/UI slices
    - Use semantic commit messages referencing the slice issue (`feat: ... (#N)`), push to `main`, and close the matching GitHub Issue with the verification output.

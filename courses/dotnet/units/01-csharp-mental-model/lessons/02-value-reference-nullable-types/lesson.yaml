@@ -1,0 +1,34 @@
+id: 02-value-reference-nullable-types
+unitId: 01-csharp-mental-model
+trackId: dotnet
+kind: lesson
+exerciseKind: dotnet-code
+title:
+  en: "Value vs Reference Types & Nullable Reference Types"
+  pt-br: "Value vs Reference Types & Nullable Reference Types"
+summary:
+  en: "Eliminate NullReferenceException by understanding struct vs class allocation and compiler null-state analysis."
+  pt-br: "Elimine NullReferenceException entendendo alocação struct vs class e análise estática de nulos."
+estimatedMinutes: 12
+docLinks:
+  - title:
+      en: "Nullable reference types (C#)"
+      pt-br: "Tipos de referência anuláveis (C#)"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/nullable-references
+  - title:
+      en: "Structure types (C# reference)"
+      pt-br: "Tipos struct (Referência C#)"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/struct
+hints:
+  - en: "Passing a `struct` by value copies it! Return the updated struct (like `money with { Amount = ... }`) instead of mutating a copy inside a void helper."
+    pt-br: "Passar um `struct` por valor cria uma cópia! Retorne o struct atualizado em vez de tentar mutar a cópia em um método void."
+  - en: "Guard `string? nickname` with `string.IsNullOrWhiteSpace(nickname)` before calling `.Trim()`."
+    pt-br: "Proteja `string? nickname` com `string.IsNullOrWhiteSpace(nickname)` antes de chamar `.Trim()`."
+concepts:
+  - value-vs-reference-types
+  - nullable-reference-types
+dotnet:
+  useAspNetCore: false
+  editableFiles:
+    - ProfileNormalizer.cs
+  entryFile: ProfileNormalizer.cs

@@ -105,10 +105,8 @@ export function TopToolbar({
                     color: active ? 'var(--text-bright)' : 'var(--text-primary)',
                   }}
                 >
-                  <span className="font-mono-ide">{track.manifest.id === 'dotnet' ? '.NET' : 'Azure'}</span>
-                  <span className="ml-1.5 hidden sm:inline opacity-80">
-                    {track.manifest.title[locale]}
-                  </span>
+                  <span className="font-mono-ide sm:hidden">{track.manifest.id === 'dotnet' ? '.NET' : 'Azure'}</span>
+                  <span className="hidden sm:inline">{track.manifest.title[locale]}</span>
                 </button>
               );
             })}

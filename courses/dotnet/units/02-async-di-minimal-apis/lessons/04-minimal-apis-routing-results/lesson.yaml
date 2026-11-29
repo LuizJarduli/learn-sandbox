@@ -1,0 +1,34 @@
+id: 04-minimal-apis-routing-results
+unitId: 02-async-di-minimal-apis
+trackId: dotnet
+kind: lesson
+exerciseKind: dotnet-code
+title:
+  en: "Minimal APIs, TypedResults & Validation"
+  pt-br: "Minimal APIs, TypedResults & Validação"
+summary:
+  en: "Design concise HTTP endpoints returning TypedResults with clean input validation."
+  pt-br: "Projete endpoints HTTP enxutos com TypedResults e validação clara de entrada."
+estimatedMinutes: 12
+docLinks:
+  - title:
+      en: "Minimal APIs quick reference"
+      pt-br: "Referência rápida de Minimal APIs"
+    url: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/overview
+  - title:
+      en: "How to create responses in Minimal APIs (TypedResults)"
+      pt-br: "Como criar respostas em Minimal APIs (TypedResults)"
+    url: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/responses
+hints:
+  - en: "Use `Results<Ok<OrderDto>, NotFound, ValidationProblem>` as the return type so OpenAPI and unit tests know every possible HTTP outcome."
+    pt-br: "Use `Results<Ok<OrderDto>, NotFound, ValidationProblem>` como tipo de retorno para OpenAPI e testes unitários."
+  - en: "Return `TypedResults.ValidationProblem(errors)` on invalid IDs/amounts, `TypedResults.NotFound()` when absent, and `TypedResults.Ok(dto)` on success."
+    pt-br: "Retorne `TypedResults.ValidationProblem(errors)` em entradas inválidas, `TypedResults.NotFound()` quando ausente e `TypedResults.Ok(dto)` no sucesso."
+concepts:
+  - minimal-apis
+  - typed-results
+dotnet:
+  useAspNetCore: true
+  editableFiles:
+    - OrderHandlers.cs
+  entryFile: OrderHandlers.cs

@@ -1,0 +1,35 @@
+id: 01-task-cancellation-vs-promises
+unitId: 02-async-di-minimal-apis
+trackId: dotnet
+kind: lesson
+exerciseKind: dotnet-code
+title:
+  en: "Task<T> & CancellationToken vs Promises"
+  pt-br: "Task<T> & CancellationToken vs Promises"
+summary:
+  en: "Propagate CancellationToken cleanly and avoid sync-over-async thread pool starvation."
+  pt-br: "Propague CancellationToken corretamente e evite thread pool starvation com sync-over-async."
+estimatedMinutes: 12
+docLinks:
+  - title:
+      en: "Asynchronous programming with async and await"
+      pt-br: "Programação assíncrona com async e await"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/
+  - title:
+      en: "Cancellation in managed threads"
+      pt-br: "Cancelamento com CancellationToken"
+    url: https://learn.microsoft.com/en-us/dotnet/standard/threading/cancellation-in-managed-threads
+hints:
+  - en: "Pass `cancellationToken` down to every async call (`await loader(id, cancellationToken)`) and check `cancellationToken.ThrowIfCancellationRequested()`."
+    pt-br: "Repasse `cancellationToken` para cada chamada assíncrona e chame `cancellationToken.ThrowIfCancellationRequested()`."
+  - en: "Use `await Task.WhenAll(ids.Select(id => loader(id, cancellationToken)))` instead of sequential blocking `.Result` calls."
+    pt-br: "Use `await Task.WhenAll(ids.Select(id => loader(id, cancellationToken)))` em vez de `.Result` bloqueante."
+concepts:
+  - async-await-task
+  - cancellation-token
+  - task-when-all
+dotnet:
+  useAspNetCore: false
+  editableFiles:
+    - BatchFetcher.cs
+  entryFile: BatchFetcher.cs

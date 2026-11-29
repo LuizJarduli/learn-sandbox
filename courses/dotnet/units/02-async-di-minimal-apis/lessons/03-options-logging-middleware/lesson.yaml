@@ -1,0 +1,34 @@
+id: 03-options-logging-middleware
+unitId: 02-async-di-minimal-apis
+trackId: dotnet
+kind: lesson
+exerciseKind: dotnet-code
+title:
+  en: "Options Pattern, Structured Logging & Middleware"
+  pt-br: "Options Pattern, Logging Estruturado & Middleware"
+summary:
+  en: "Bind strongly typed IOptions<T> config with validation and structured ILogger scopes."
+  pt-br: "Configure IOptions<T> fortemente tipado com validação e logs estruturados com ILogger."
+estimatedMinutes: 12
+docLinks:
+  - title:
+      en: "Options pattern in .NET"
+      pt-br: "Options pattern no .NET"
+    url: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/configuration/options
+  - title:
+      en: "Logging in .NET and ASP.NET Core"
+      pt-br: "Logging no .NET e ASP.NET Core"
+    url: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/logging/
+hints:
+  - en: "Never inject `IConfiguration` into domain services when `IOptions<RateLimitSettings>` gives typed access."
+    pt-br: "Evite injetar `IConfiguration` direto em serviços quando `IOptions<RateLimitSettings>` entrega acesso tipado."
+  - en: "Use structured message templates like `logger.LogWarning(\"Rate limit exceeded for {ClientId}: {Count}/{Max}\", clientId, currentCount, max)` instead of string interpolation `$\"...\"`."
+    pt-br: "Use message templates estruturados como `logger.LogWarning(\"Rate limit exceeded for {ClientId}: {Count}/{Max}\", ...)` em vez de interpolação `$\"...\"`."
+concepts:
+  - options-pattern
+  - structured-logging
+dotnet:
+  useAspNetCore: true
+  editableFiles:
+    - RateLimitPolicy.cs
+  entryFile: RateLimitPolicy.cs
