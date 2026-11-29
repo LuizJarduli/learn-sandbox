@@ -1,0 +1,93 @@
+id: 02-compute-messaging-observability
+trackId: azure
+order: 2
+tier: practitioner
+status: ready
+certification: AZ-204 / AZ-305
+title:
+  en: "Compute, Messaging & Observability"
+  pt-br: "Compute, Mensageria & Observabilidade"
+summary:
+  en: "Choose the right Azure compute host, structure reusable Bicep modules, pick async messaging, and trace incidents."
+  pt-br: "Escolha o host Azure certo, estruture módulos Bicep reutilizáveis, escolha mensageria assíncrona e investigue incidentes."
+lessons:
+  - id: 01-compute-decision-tree
+    order: 1
+    kind: lesson
+    exerciseKind: scenario
+    estimatedMinutes: 10
+    title:
+      en: "Compute Decision Tree: App Service, Container Apps, Functions & AKS"
+      pt-br: "Árvore de Decisão de Compute: App Service, Container Apps, Functions & AKS"
+    summary:
+      en: "Pick the simplest Azure compute tier matching scaling, cold-start, networking, and ops constraints."
+      pt-br: "Escolha o serviço de compute mais simples que atende escala, cold-start, rede e operação."
+    docUrls:
+      - https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree
+    sourceIds: []
+  - id: 02-bicep-parameters-modules
+    order: 2
+    kind: lesson
+    exerciseKind: azure-bicep
+    estimatedMinutes: 12
+    title:
+      en: "Bicep Parameters, Modules & Deployment Safety"
+      pt-br: "Parâmetros, Módulos Bicep & Segurança de Deploy"
+    summary:
+      en: "Split environment parameters cleanly, enforce allowed SKUs, and avoid hardcoded secrets in Bicep."
+      pt-br: "Separe parâmetros por ambiente, restrinja SKUs permitidos e evite segredos fixos no Bicep."
+    docUrls:
+      - https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/modules
+    sourceIds: []
+  - id: 03-async-messaging-tradeoffs
+    order: 3
+    kind: lesson
+    exerciseKind: scenario
+    estimatedMinutes: 10
+    title:
+      en: "Service Bus vs Event Grid vs Event Hubs"
+      pt-br: "Service Bus vs Event Grid vs Event Hubs"
+    summary:
+      en: "Distinguish commands/queues, discrete domain events, and high-throughput telemetry streams."
+      pt-br: "Diferencie comandos/filas, eventos discretos de domínio e streams de telemetria de alta vazão."
+    docUrls:
+      - https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-async-messaging
+    sourceIds: []
+  - id: 04-observability-app-insights-triage
+    order: 4
+    kind: lesson
+    exerciseKind: scenario
+    estimatedMinutes: 10
+    title:
+      en: "Application Insights, OpenTelemetry & Incident Triage"
+      pt-br: "Application Insights, OpenTelemetry & Triagem de Incidentes"
+    summary:
+      en: "Correlate distributed dependency failures, KQL error spikes, and sampling trade-offs."
+      pt-br: "Correlacione falhas de dependência distribuída, picos de erro em KQL e trade-offs de sampling."
+    docUrls:
+      - https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-overview
+    sourceIds: []
+  - id: 05-container-app-service-bus-mini-lab
+    order: 5
+    kind: mini-lab
+    exerciseKind: azure-bicep
+    estimatedMinutes: 15
+    title:
+      en: "Mini-Lab: Container App + Service Bus + App Insights in Bicep"
+      pt-br: "Mini-Lab: Container App + Service Bus + App Insights em Bicep"
+    summary:
+      en: "Compose a Bicep workload connecting Container Apps to Service Bus via Managed Identity and App Insights."
+      pt-br: "Componha um workload Bicep conectando Container Apps ao Service Bus com Managed Identity e App Insights."
+    docUrls:
+      - https://learn.microsoft.com/en-us/azure/container-apps/bicep-overview
+    sourceIds: []
+checkpoint:
+  id: 06-checkpoint-compute-messaging
+  passThreshold: 80
+  estimatedMinutes: 12
+  title:
+    en: "Checkpoint Exam: Compute, Messaging & Observability"
+    pt-br: "Checkpoint Exam: Compute, Mensageria & Observabilidade"
+  summary:
+    en: "Solve AZ-204/AZ-305 architecture trade-offs and fix a Service Bus + Bicep configuration (>=80%)."
+    pt-br: "Resolva trade-offs de arquitetura AZ-204/AZ-305 e corrija uma configuração Service Bus + Bicep (>=80%)."

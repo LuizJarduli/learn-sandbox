@@ -1,0 +1,94 @@
+id: 01-csharp-mental-model
+trackId: dotnet
+order: 1
+tier: foundations
+status: ready
+title:
+  en: "C# & .NET Mental Model (for JS/TS Devs)"
+  pt-br: "Modelo Mental de C# & .NET (para Devs JS/TS)"
+summary:
+  en: "Master the .NET 10 SDK, value vs reference semantics, Nullable Reference Types, records, pattern matching, and LINQ pipelines."
+  pt-br: "Domine o SDK .NET 10, semântica de valor vs referência, Nullable Reference Types, records, pattern matching e pipelines LINQ."
+lessons:
+  - id: 01-sdk-csproj-clr
+    order: 1
+    kind: lesson
+    exerciseKind: scenario
+    estimatedMinutes: 8
+    title:
+      en: "SDK, .csproj & CLR vs Node.js"
+      pt-br: "SDK, .csproj & CLR vs Node.js"
+    summary:
+      en: "Map package.json, tsconfig, and V8 directly to .csproj, NuGet, and the .NET 10 CLR."
+      pt-br: "Mapeie package.json, tsconfig e V8 diretamente para .csproj, NuGet e a CLR do .NET 10."
+    docUrls:
+      - https://learn.microsoft.com/en-us/dotnet/core/introduction
+      - https://learn.microsoft.com/en-us/dotnet/core/project-sdk/overview
+    sourceIds: []
+  - id: 02-value-reference-nullable-types
+    order: 2
+    kind: lesson
+    exerciseKind: dotnet-code
+    estimatedMinutes: 12
+    title:
+      en: "Value vs Reference Types & Nullable Reference Types"
+      pt-br: "Value vs Reference Types & Nullable Reference Types"
+    summary:
+      en: "Eliminate NullReferenceException by understanding struct vs class allocation and compiler null-state analysis."
+      pt-br: "Elimine NullReferenceException entendendo alocação struct vs class e análise estática de nulos."
+    docUrls:
+      - https://learn.microsoft.com/en-us/dotnet/csharp/nullable-references
+    sourceIds: []
+  - id: 03-records-pattern-matching-generics
+    order: 3
+    kind: lesson
+    exerciseKind: dotnet-code
+    estimatedMinutes: 12
+    title:
+      en: "Records, Pattern Matching & Generics"
+      pt-br: "Records, Pattern Matching & Generics"
+    summary:
+      en: "Model immutable domain states with C# records and exhaustive switch expressions."
+      pt-br: "Modele estados de domínio imutáveis com records em C# e switch expressions exaustivos."
+    docUrls:
+      - https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/record
+      - https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/functional/pattern-matching
+    sourceIds: []
+  - id: 04-collections-linq-pipelines
+    order: 4
+    kind: lesson
+    exerciseKind: dotnet-code
+    estimatedMinutes: 12
+    title:
+      en: "Collections, IEnumerable<T> & Deferred LINQ"
+      pt-br: "Coleções, IEnumerable<T> & LINQ Lazy"
+    summary:
+      en: "Compare JS array chaining to deferred LINQ execution and avoid accidental multiple enumeration."
+      pt-br: "Compare encadeamento de arrays JS com execução lazy do LINQ e evite enumeração múltipla acidental."
+    docUrls:
+      - https://learn.microsoft.com/en-us/dotnet/csharp/linq/
+    sourceIds: []
+  - id: 05-order-pricing-mini-lab
+    order: 5
+    kind: mini-lab
+    exerciseKind: dotnet-code
+    estimatedMinutes: 15
+    title:
+      en: "Mini-Lab: Typed Order-Pricing Domain Pipeline"
+      pt-br: "Mini-Lab: Pipeline de Domínio de Preços Tipado"
+    summary:
+      en: "Build a multi-file C# pricing engine using records, pattern matching, and LINQ verified by xUnit."
+      pt-br: "Construa um motor de preços multi-arquivo em C# com records, pattern matching e LINQ validado com xUnit."
+    docUrls:
+      - https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-with-dotnet-test
+    sourceIds: []
+checkpoint:
+  id: 06-checkpoint-csharp-mental-model
+  passThreshold: 80
+  estimatedMinutes: 12
+  title:
+    en: "Checkpoint Exam: C# & .NET Mental Model"
+    pt-br: "Checkpoint Exam: Modelo Mental de C# & .NET"
+  summary:
+    en: "Combine architecture scenarios and a live C# bug fix (>=80% to unlock Unit 02)."
+    pt-br: "Combine cenários de arquitetura e uma correção ao vivo em C# (>=80% para liberar a Unit 02)."

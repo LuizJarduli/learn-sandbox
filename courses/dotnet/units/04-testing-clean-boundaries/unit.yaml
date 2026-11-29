@@ -1,0 +1,12 @@
+id: 04-testing-clean-boundaries
+trackId: dotnet
+order: 4
+tier: practitioner
+status: planned
+title:
+  en: "Testing & Clean Boundaries"
+  pt-br: "Testes & Fronteiras Limpas"
+summary:
+  en: "WebApplicationFactory integration tests, Testcontainers, and vertical-slice seams without over-mocking."
+  pt-br: "Testes de integração com WebApplicationFactory, Testcontainers e fatias verticais sem excesso de mocks."
+lessons: []

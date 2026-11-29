@@ -1,0 +1,92 @@
+id: 02-async-di-minimal-apis
+trackId: dotnet
+order: 2
+tier: practitioner
+status: ready
+title:
+  en: "Async/Await, Dependency Injection & Minimal APIs"
+  pt-br: "Async/Await, Dependency Injection & Minimal APIs"
+summary:
+  en: "Write non-blocking Task code with CancellationToken, wire DI lifetimes safely, and ship vertical-slice Minimal APIs."
+  pt-br: "Escreva código assíncrono com Task e CancellationToken, configure lifetimes de DI e crie Minimal APIs."
+lessons:
+  - id: 01-task-cancellation-vs-promises
+    order: 1
+    kind: lesson
+    exerciseKind: dotnet-code
+    estimatedMinutes: 12
+    title:
+      en: "Task<T> & CancellationToken vs Promises"
+      pt-br: "Task<T> & CancellationToken vs Promises"
+    summary:
+      en: "Propagate CancellationToken cleanly and avoid sync-over-async thread pool starvation."
+      pt-br: "Propague CancellationToken corretamente e evite thread pool starvation com sync-over-async."
+    docUrls:
+      - https://learn.microsoft.com/en-us/dotnet/csharp/asynchronous-programming/
+    sourceIds: []
+  - id: 02-di-lifetimes-captive-dependency
+    order: 2
+    kind: lesson
+    exerciseKind: scenario
+    estimatedMinutes: 10
+    title:
+      en: "DI Lifetimes & Captive Dependencies"
+      pt-br: "Lifetimes de DI & Captive Dependencies"
+    summary:
+      en: "Choose Singleton, Scoped, and Transient lifetimes and catch captive dependency bugs early."
+      pt-br: "Escolha entre Singleton, Scoped e Transient e evite bugs de captive dependency."
+    docUrls:
+      - https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection
+    sourceIds: []
+  - id: 03-options-logging-middleware
+    order: 3
+    kind: lesson
+    exerciseKind: dotnet-code
+    estimatedMinutes: 12
+    title:
+      en: "Options Pattern, Structured Logging & Middleware"
+      pt-br: "Options Pattern, Logging Estruturado & Middleware"
+    summary:
+      en: "Bind strongly typed IOptions<T> config with validation and structured ILogger scopes."
+      pt-br: "Configure IOptions<T> fortemente tipado com validação e logs estruturados com ILogger."
+    docUrls:
+      - https://learn.microsoft.com/en-us/aspnet/core/fundamentals/configuration/options
+    sourceIds: []
+  - id: 04-minimal-apis-routing-results
+    order: 4
+    kind: lesson
+    exerciseKind: dotnet-code
+    estimatedMinutes: 12
+    title:
+      en: "Minimal APIs, TypedResults & Validation"
+      pt-br: "Minimal APIs, TypedResults & Validação"
+    summary:
+      en: "Design concise HTTP endpoints returning TypedResults with clean input validation."
+      pt-br: "Projete endpoints HTTP enxutos com TypedResults e validação clara de entrada."
+    docUrls:
+      - https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/overview
+    sourceIds: []
+  - id: 05-vertical-slice-api-mini-lab
+    order: 5
+    kind: mini-lab
+    exerciseKind: dotnet-code
+    estimatedMinutes: 15
+    title:
+      en: "Mini-Lab: Vertical-Slice Minimal API & DI Tests"
+      pt-br: "Mini-Lab: Minimal API em Fatia Vertical & Testes de DI"
+    summary:
+      en: "Wire a service, IOptions config, and endpoint handler with passing xUnit tests."
+      pt-br: "Conecte um serviço, configuração IOptions e handler de endpoint com testes xUnit passando."
+    docUrls:
+      - https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests
+    sourceIds: []
+checkpoint:
+  id: 06-checkpoint-async-di-apis
+  passThreshold: 80
+  estimatedMinutes: 12
+  title:
+    en: "Checkpoint Exam: Async, DI & Minimal APIs"
+    pt-br: "Checkpoint Exam: Async, DI & Minimal APIs"
+  summary:
+    en: "Diagnose a captive dependency scenario and fix an async CancellationToken bug (>=80%)."
+    pt-br: "Diagnostique uma captive dependency e corrija um bug assíncrono com CancellationToken (>=80%)."

@@ -1,0 +1,12 @@
+id: 03-ef-core-performance
+trackId: dotnet
+order: 3
+tier: practitioner
+status: planned
+title:
+  en: "EF Core Performance & Migrations"
+  pt-br: "Performance & Migrations no EF Core"
+summary:
+  en: "AsNoTracking, split queries, N+1 prevention, compiled queries, and safe schema migrations."
+  pt-br: "AsNoTracking, split queries, prevenção de N+1, compiled queries e migrations seguras."
+lessons: []

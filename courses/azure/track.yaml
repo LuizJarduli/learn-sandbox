@@ -1,0 +1,43 @@
+id: azure
+order: 2
+title:
+  en: "Azure Cloud & Architecture Track"
+  pt-br: "Trilha Azure Cloud & Arquitetura"
+subtitle:
+  en: "From AZ-900 cloud fundamentals to AZ-204 cloud-native apps and AZ-305 architecture trade-offs with offline Bicep labs."
+  pt-br: "Dos fundamentos AZ-900 até apps cloud-native AZ-204 e trade-offs de arquitetura AZ-305 com labs Bicep offline."
+tiers:
+  - id: foundations
+    order: 1
+    certification: AZ-900
+    title:
+      en: "Foundations"
+      pt-br: "Fundações"
+    summary:
+      en: "Resource hierarchy, Entra ID, RBAC, Managed Identity, VNet/NSG basics, and Storage tiers."
+      pt-br: "Hierarquia de recursos, Entra ID, RBAC, Managed Identity, fundamentos de VNet/NSG e tiers de Storage."
+  - id: practitioner
+    order: 2
+    certification: AZ-204
+    title:
+      en: "Practitioner"
+      pt-br: "Praticante"
+    summary:
+      en: "Compute selection, Bicep modules, Service Bus/Event Grid messaging, Cosmos DB/SQL, and OpenTelemetry."
+      pt-br: "Escolha de compute, módulos Bicep, mensageria Service Bus/Event Grid, Cosmos DB/SQL e OpenTelemetry."
+  - id: architect
+    order: 3
+    certification: AZ-305
+    title:
+      en: "Architect"
+      pt-br: "Arquiteto"
+    summary:
+      en: "Zero-trust networking, multi-region HA/DR, and Well-Architected cost and reliability trade-offs."
+      pt-br: "Redes Zero-Trust, alta disponibilidade e DR multi-região e trade-offs de custo e confiabilidade."
+unitIds:
+  - 01-cloud-security-foundations
+  - 02-compute-messaging-observability
+  - 03-data-cosmos-sql
+  - 04-zero-trust-networking
+  - 05-ha-disaster-recovery
+  - 06-cost-well-architected

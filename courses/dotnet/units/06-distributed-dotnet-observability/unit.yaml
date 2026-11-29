@@ -1,0 +1,12 @@
+id: 06-distributed-dotnet-observability
+trackId: dotnet
+order: 6
+tier: architect
+status: planned
+title:
+  en: "Distributed .NET Architecture & OpenTelemetry"
+  pt-br: "Arquitetura Distribuída .NET & OpenTelemetry"
+summary:
+  en: "Distributed tracing, structured metrics, health checks, and high-throughput service boundaries."
+  pt-br: "Tracing distribuído, métricas estruturadas, health checks e fronteiras de serviço de alta vazão."
+lessons: []

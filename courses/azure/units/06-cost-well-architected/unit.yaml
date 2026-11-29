@@ -1,0 +1,13 @@
+id: 06-cost-well-architected
+trackId: azure
+order: 6
+tier: architect
+status: planned
+certification: AZ-305
+title:
+  en: "Cost Optimization & Well-Architected Trade-offs"
+  pt-br: "Otimização de Custos & Trade-offs Well-Architected"
+summary:
+  en: "Reservations, autoscale guardrails, log retention tuning, and reliability vs cost decisions."
+  pt-br: "Reservas, guardrails de autoscale, retenção de logs e decisões entre confiabilidade e custo."
+lessons: []

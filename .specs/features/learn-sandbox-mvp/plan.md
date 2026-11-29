@@ -6,7 +6,7 @@ Working engineers with only 10–15 minutes a day to study unfamiliar ecosystems
 2. **Existing interactive platforms are static and disconnected from your real notes:** Interactive playgrounds like Angular.dev and SvelteKit prove that side-by-side prose + live code works, but no local-first studio unifies Duolingo-style daily pacing, real `.NET` / `Azure` playgrounds, bilingual (`EN` + `pt-BR`) explanations, and a Notebook-style loop where dropping links or notes expands your own roadmap with verified exercises.
 
 ## Solution
-**Learn Sandbox** is a personal, local-first study studio (`Vite + React 19 + TypeScript + Tailwind CSS v4 + Hono` bound strictly to `127.0.0.1`, backed by a local SQLite database in `.learn-sandbox/progress.db`) styled with **JetBrains / Android Studio Darcula** typography and colors (`JetBrains Mono` + `Inter`, `#2B2B2B` editor canvas, `#3C3F41` tool windows, semantic syntax accents).
+**Learn Sandbox** is a personal, local-first study studio (`Vite + React 19 + TypeScript + Tailwind CSS v4 + Hono` bound strictly to `127.0.0.1`, backed by a local SQLite database in `.learn-sandbox/progress.db`) styled with **JetBrains / Android Studio Darcula** typography and colors (`JetBrains Mono` + `IBM Plex Sans`, `#2B2B2B` editor canvas, `#3C3F41` tool windows, semantic syntax accents).
 
 It opens to a **"Continue in 10 min" Studio Home** showing your active Track (`.NET` or `Azure`), streak, daily goal ring, `EN` / `pt-BR` toggle, one-click **Resume Next Lesson**, and **Due for Review (N)** chip above a visual Duolingo-style Unit roadmap and a **Notebook** side tab. Each Unit blends **5–15 minute micro-Lessons** (official doc deep links + interactive drills or live C#/Bicep code exercises) with a multi-file **Mini-Lab** and a **Checkpoint Exam** (`>=80%` pass bar, plus **Test-Out** skip and a **Spaced Review** queue instead of punishing lives). Dropping URLs, markdown notes, or PDFs into a Track's **Notebook** lets you spawn local `agy` to generate an **Expansion Draft** that is automatically compiled and tested before you **Approve & Apply** or **Rollback**.
 
@@ -33,7 +33,7 @@ Learn Sandbox ships complete **Foundations -> Practitioner -> Architect** roadma
 ### 2. JetBrains / Android Studio Darcula Design System (`DESIGN.md`)
 - **Typography:**
   - `JetBrains Mono` for all code editors, test/compiler console output, CLI commands, roadmap step badges, and numeric telemetry (`streak`, `daily goal %`, `XP`, `exam score`, `timer` in `tabular-nums`).
-  - `Inter` for navigation, lesson prose, and scenario cards.
+  - `IBM Plex Sans` for navigation, lesson prose, and scenario cards.
 - **Darcula Color Tokens (dark-first, with optional IntelliJ Light mode toggle):**
   - Editor Canvas: `#2B2B2B` · Tool Windows & Sidebars: `#3C3F41` · Elevated Panels / Cards: `#313335` · Hairline Borders & Dividers: `#555555` / `#4B4D4F`
   - Primary Text: `#A9B7C6` · Bright Headings: `#DFE1E5` · Muted / Line Numbers: `#808080` · Selection Highlight: `#214283`
@@ -113,13 +113,13 @@ Learn Sandbox ships complete **Foundations -> Practitioner -> Architect** roadma
 
 ### 01 - Repo Foundation, Agent Setup, Darcula Design System & Bilingual Roadmap Shell
 **Issue:** [#1](https://github.com/LuizJarduli/learn-sandbox/issues/1)
-**Delivery:** Bootable local-first studio (`127.0.0.1` Hono API + Vite React 19 TypeScript app + SQLite progress store + `global.json` pinned `.NET 10 LTS`) styled with JetBrains/Android Studio Darcula typography (`JetBrains Mono` + `Inter`) and colors, displaying the **"Continue in 10 min" Studio Home**, Track switcher, streak/daily goal ring, `EN`/`pt-BR` toggle, tool health banner, and the full Foundations -> Practitioner -> Architect roadmap skeleton read from disk.
+**Delivery:** Bootable local-first studio (`127.0.0.1` Hono API + Vite React 19 TypeScript app + SQLite progress store + `global.json` pinned `.NET 10 LTS`) styled with JetBrains/Android Studio Darcula typography (`JetBrains Mono` + `IBM Plex Sans`) and colors, displaying the **"Continue in 10 min" Studio Home**, Track switcher, streak/daily goal ring, `EN`/`pt-BR` toggle, tool health banner, and the full Foundations -> Practitioner -> Architect roadmap skeleton read from disk.
 **Blocked by:** none
 **Acceptance criteria:**
-- [ ] `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, carried-over `.agents/skills/` & `.agents/rules/`, and local Git config (`Luiz Miguel <luizjarduli@gmail.com>`) are configured cleanly.
-- [ ] Shared Zod course schema loads `courses/<track>/track.yaml` and `units/<unit>/unit.yaml` from disk via Hono (`127.0.0.1`), enforcing path-traversal checks and reporting `dotnet` / `az bicep` / `agy` health via `GET /api/health/tools`.
-- [ ] SQLite store (`.learn-sandbox/progress.db`) persists learner streaks, daily study minutes, and Track progress, with working JSON export/import (`GET/POST /api/progress/export|import`).
-- [ ] Studio Home renders the Darcula theme (`#2B2B2B` / `#3C3F41` / `#CC7832` / `#6A8759` / `#FFC66D` / `#9876AA` / `#6897BB`), bilingual `EN`/`pt-BR` switch, Resume hero card, and Unit roadmap skeleton for both `.NET` and `Azure`.
+- [x] `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, carried-over `.agents/skills/` & `.agents/rules/`, and local Git config (`Luiz Miguel <luizjarduli@gmail.com>`) are configured cleanly.
+- [x] Shared Zod course schema loads `courses/<track>/track.yaml` and `units/<unit>/unit.yaml` from disk via Hono (`127.0.0.1`), enforcing path-traversal checks and reporting `dotnet` / `az bicep` / `agy` health via `GET /api/health/tools`.
+- [x] SQLite store (`.learn-sandbox/progress.db`) persists learner streaks, daily study minutes, and Track progress, with working JSON export/import (`GET/POST /api/progress/export|import`).
+- [x] Studio Home renders the Darcula theme (`#2B2B2B` / `#3C3F41` / `#CC7832` / `#6A8759` / `#FFC66D` / `#9876AA` / `#6897BB`), bilingual `EN`/`pt-BR` switch, Resume hero card, and Unit roadmap skeleton for both `.NET` and `Azure`.
 **Skills & tools:** `react-best-practices`, `react-composition-patterns`, `no-passthrough-components`, `modern-web-guidance`, `tdd`, `impeccable`, `.agents/rules/code-elegance.md`, `.agents/rules/ui-and-design-system.md`, `.agents/rules/security-and-owasp.md`
 **Gate:** `pnpm test && pnpm run build` passing, plus `impeccable detect --json` returning `[]` on UI components/styles.
 **Isolation & security:** Hono binds strictly to `127.0.0.1`; Vitest suite operates on temp SQLite DBs and fixture course directories without modifying user data or calling external networks.

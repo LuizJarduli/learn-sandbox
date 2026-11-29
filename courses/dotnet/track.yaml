@@ -1,0 +1,40 @@
+id: dotnet
+order: 1
+title:
+  en: ".NET Engineering Track"
+  pt-br: "Trilha de Engenharia .NET"
+subtitle:
+  en: "From zero C# to production ASP.NET Core, EF Core, and distributed architecture — bridged from TypeScript/JS mental models."
+  pt-br: "Do zero em C# até ASP.NET Core, EF Core e arquitetura distribuída — com pontes diretas a partir de TypeScript/JS."
+tiers:
+  - id: foundations
+    order: 1
+    title:
+      en: "Foundations"
+      pt-br: "Fundações"
+    summary:
+      en: "CLR runtime, C# type system, memory semantics, records, pattern matching, and LINQ."
+      pt-br: "Runtime CLR, sistema de tipos C#, semântica de memória, records, pattern matching e LINQ."
+  - id: practitioner
+    order: 2
+    title:
+      en: "Practitioner"
+      pt-br: "Praticante"
+    summary:
+      en: "Async/Await, Dependency Injection, Minimal APIs, EF Core performance, and clean test boundaries."
+      pt-br: "Async/Await, Dependency Injection, Minimal APIs, performance no EF Core e fronteiras de teste."
+  - id: architect
+    order: 3
+    title:
+      en: "Architect"
+      pt-br: "Arquiteto"
+    summary:
+      en: "Messaging resilience, Outbox patterns, OpenTelemetry, and distributed .NET service topology."
+      pt-br: "Resiliência em mensageria, padrão Outbox, OpenTelemetry e topologia distribuída em .NET."
+unitIds:
+  - 01-csharp-mental-model
+  - 02-async-di-minimal-apis
+  - 03-ef-core-performance
+  - 04-testing-clean-boundaries
+  - 05-messaging-resilience
+  - 06-distributed-dotnet-observability

@@ -1,0 +1,13 @@
+id: 04-zero-trust-networking
+trackId: azure
+order: 4
+tier: architect
+status: planned
+certification: AZ-305
+title:
+  en: "Zero-Trust Networking & Edge Security"
+  pt-br: "Redes Zero-Trust & Segurança de Borda"
+summary:
+  en: "Hub-and-spoke VNets, Azure Firewall, Front Door + WAF, and Private Link DNS resolution."
+  pt-br: "VNets hub-and-spoke, Azure Firewall, Front Door + WAF e resolução DNS de Private Link."
+lessons: []

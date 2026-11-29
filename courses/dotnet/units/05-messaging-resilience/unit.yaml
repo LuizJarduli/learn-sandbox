@@ -1,0 +1,12 @@
+id: 05-messaging-resilience
+trackId: dotnet
+order: 5
+tier: architect
+status: planned
+title:
+  en: "Messaging & Resilience (Polly & Outbox)"
+  pt-br: "Mensageria & Resiliência (Polly & Outbox)"
+summary:
+  en: "Idempotent consumers, Transactional Outbox, HTTP resilience pipelines, and BackgroundService workers."
+  pt-br: "Consumidores idempotentes, Transactional Outbox, pipelines de resiliência HTTP e BackgroundService."
+lessons: []

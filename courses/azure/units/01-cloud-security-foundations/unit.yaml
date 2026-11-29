@@ -1,0 +1,94 @@
+id: 01-cloud-security-foundations
+trackId: azure
+order: 1
+tier: foundations
+status: ready
+certification: AZ-900
+title:
+  en: "Cloud & Security Foundations"
+  pt-br: "Fundações de Cloud & Segurança"
+summary:
+  en: "Subscriptions, Resource Groups, Entra ID, least-privilege RBAC, Managed Identity, VNet/NSG, and Storage security."
+  pt-br: "Subscriptions, Resource Groups, Entra ID, RBAC de menor privilégio, Managed Identity, VNet/NSG e Storage seguro."
+lessons:
+  - id: 01-resource-hierarchy-scopes
+    order: 1
+    kind: lesson
+    exerciseKind: scenario
+    estimatedMinutes: 8
+    title:
+      en: "Management Groups, Subscriptions & Resource Groups"
+      pt-br: "Management Groups, Subscriptions & Resource Groups"
+    summary:
+      en: "Place Azure Policy, locks, and RBAC scopes at the right boundary without blast-radius surprises."
+      pt-br: "Posicione Azure Policy, locks e escopos RBAC na fronteira certa sem ampliar o raio de impacto."
+    docUrls:
+      - https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-setup-guide/organize-resources
+    sourceIds: []
+  - id: 02-entra-rbac-managed-identity
+    order: 2
+    kind: lesson
+    exerciseKind: scenario
+    estimatedMinutes: 10
+    title:
+      en: "Entra ID, RBAC & Managed Identity"
+      pt-br: "Entra ID, RBAC & Managed Identity"
+    summary:
+      en: "Eliminate connection strings and SAS secrets using System-Assigned and User-Assigned Managed Identity."
+      pt-br: "Elimine connection strings e segredos SAS usando System-Assigned e User-Assigned Managed Identity."
+    docUrls:
+      - https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview
+    sourceIds: []
+  - id: 03-vnet-nsg-private-endpoints
+    order: 3
+    kind: lesson
+    exerciseKind: scenario
+    estimatedMinutes: 10
+    title:
+      en: "VNet, Subnets, NSG & Private Endpoints"
+      pt-br: "VNet, Subnets, NSG & Private Endpoints"
+    summary:
+      en: "Design segmented subnets, NSG rules, and Private Endpoints to keep PaaS traffic off the public internet."
+      pt-br: "Projete subnets segmentadas, regras de NSG e Private Endpoints para manter tráfego PaaS fora da internet pública."
+    docUrls:
+      - https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview
+    sourceIds: []
+  - id: 04-storage-accounts-tiers-bicep
+    order: 4
+    kind: lesson
+    exerciseKind: azure-bicep
+    estimatedMinutes: 12
+    title:
+      en: "Storage Accounts, Redundancy & Bicep Basics"
+      pt-br: "Storage Accounts, Redundância & Bicep Básico"
+    summary:
+      en: "Harden an Azure Storage Account in Bicep with TLS 1.2, disabled public blob access, and LRS/ZRS selection."
+      pt-br: "Proteja uma Storage Account em Bicep com TLS 1.2, acesso público desabilitado e escolha LRS/ZRS."
+    docUrls:
+      - https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy
+      - https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview
+    sourceIds: []
+  - id: 05-least-privilege-storage-mini-lab
+    order: 5
+    kind: mini-lab
+    exerciseKind: azure-bicep
+    estimatedMinutes: 15
+    title:
+      en: "Mini-Lab: Least-Privilege Storage + Managed Identity in Bicep"
+      pt-br: "Mini-Lab: Storage de Menor Privilégio + Managed Identity em Bicep"
+    summary:
+      en: "Author a hardened Bicep template assigning Storage Blob Data Reader to a User-Assigned Managed Identity."
+      pt-br: "Escreva um template Bicep seguro atribuindo Storage Blob Data Reader a uma Managed Identity."
+    docUrls:
+      - https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-bicep
+    sourceIds: []
+checkpoint:
+  id: 06-checkpoint-cloud-security
+  passThreshold: 80
+  estimatedMinutes: 12
+  title:
+    en: "Checkpoint Exam: Cloud & Security Foundations"
+    pt-br: "Checkpoint Exam: Fundações de Cloud & Segurança"
+  summary:
+    en: "Triage an RBAC/network incident scenario and fix an insecure Storage Bicep template (>=80%)."
+    pt-br: "Investigue um incidente de RBAC/rede e corrija um template Bicep inseguro de Storage (>=80%)."

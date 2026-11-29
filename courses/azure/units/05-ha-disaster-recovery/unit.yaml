@@ -1,0 +1,13 @@
+id: 05-ha-disaster-recovery
+trackId: azure
+order: 5
+tier: architect
+status: planned
+certification: AZ-305
+title:
+  en: "High Availability & Disaster Recovery"
+  pt-br: "Alta Disponibilidade & Disaster Recovery"
+summary:
+  en: "Availability Zones vs paired regions, RTO/RPO targets, active-active vs active-passive failover."
+  pt-br: "Availability Zones vs regiões pareadas, metas de RTO/RPO e failover ativo-ativo vs ativo-passivo."
+lessons: []

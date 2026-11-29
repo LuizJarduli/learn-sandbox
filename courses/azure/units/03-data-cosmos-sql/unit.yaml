@@ -1,0 +1,13 @@
+id: 03-data-cosmos-sql
+trackId: azure
+order: 3
+tier: practitioner
+status: planned
+certification: AZ-204 / AZ-305
+title:
+  en: "Azure Data, Cosmos DB & Azure SQL Design"
+  pt-br: "Dados no Azure, Cosmos DB & Azure SQL"
+summary:
+  en: "Partition keys, consistency levels, Azure SQL pooling, and caching strategies."
+  pt-br: "Partition keys, níveis de consistência, pooling no Azure SQL e estratégias de cache."
+lessons: []

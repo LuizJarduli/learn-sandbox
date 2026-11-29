@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
+:root,
+[data-theme="darcula"] {
+  --bg-canvas: #2B2B2B;
+  --bg-tool: #3C3F41;
+  --bg-elevated: #313335;
+  --bg-gutter: #323232;
+  --bg-hover: #4E5254;
+  --bg-selection: #214283;
+  --border-hairline: #555555;
+  --border-subtle: #4B4D4F;
+  --text-primary: #A9B7C6;
+  --text-bright: #DFE1E5;
+  --text-muted: #808080;
+  --accent-primary: #CC7832;
+  --accent-primary-hover: #D98845;
+  --accent-pass: #6A8759;
+  --accent-pass-bright: #6AAB73;
+  --accent-checkpoint: #FFC66D;
+  --accent-review: #9876AA;
+  --accent-info: #6897BB;
+  --accent-error: #BC3F3C;
+  --bg-error-soft: #4B2525;
+  color-scheme: dark;
+}
+
+[data-theme="intellij-light"] {
+  --bg-canvas: #FFFFFF;
+  --bg-tool: #F2F2F2;
+  --bg-elevated: #F7F7F7;
+  --bg-gutter: #ECECEC;
+  --bg-hover: #E4E6E8;
+  --bg-selection: #D4E2FF;
+  --border-hairline: #D1D1D1;
+  --border-subtle: #E0E0E0;
+  --text-primary: #080808;
+  --text-bright: #000000;
+  --text-muted: #6C707E;
+  --accent-primary: #0033B3;
+  --accent-primary-hover: #00288D;
+  --accent-pass: #067D17;
+  --accent-pass-bright: #0A9B21;
+  --accent-checkpoint: #A36A00;
+  --accent-review: #871094;
+  --accent-info: #1750EB;
+  --accent-error: #C7222D;
+  --bg-error-soft: #FCEBEC;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-mono-ide {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+
+.tabular-telemetry {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.ide-panel {
+  background-color: var(--bg-tool);
+  border: 1px solid var(--border-hairline);
+}
+
+.ide-card {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-hairline);
+}
+
+.ide-focus:focus-visible {
+  outline: 2px solid var(--accent-info);
+  outline-offset: 2px;
+}
