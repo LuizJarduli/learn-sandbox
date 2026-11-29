@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.learn-sandbox/
+*.db
+*.db-wal
+*.db-shm
+.DS_Store
+playwright-report/
+test-results/
+bin/
+obj/
+.env
+.env.local
