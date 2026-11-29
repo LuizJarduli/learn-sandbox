@@ -1,4 +1,5 @@
-import { BookOpen, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import type { SourceEntry } from '../../shared/course-schema.js';
 import type { StudioMessages } from '../i18n/messages.js';
 
@@ -16,7 +17,7 @@ export function NotebookSidePanel({
   return (
     <aside
       aria-label={messages.notebookTabTitle}
-      className="ide-panel rounded-md p-4"
+      className="ide-panel rounded-md p-4 space-y-3"
     >
       <div className="flex items-center justify-between border-b pb-2.5" style={{ borderColor: 'var(--border-hairline)' }}>
         <div className="flex items-center gap-2">
@@ -36,12 +37,12 @@ export function NotebookSidePanel({
         </span>
       </div>
 
-      <p className="mt-3 text-xs leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+      <p className="text-xs leading-relaxed" style={{ color: 'var(--text-primary)' }}>
         {messages.notebookTabSummary}
       </p>
 
       <div
-        className="mt-3 flex items-center justify-between rounded border px-3 py-2 text-xs"
+        className="flex items-center justify-between rounded border px-3 py-2 text-xs"
         style={{
           backgroundColor: 'var(--bg-canvas)',
           borderColor: 'var(--border-subtle)',
@@ -53,17 +54,39 @@ export function NotebookSidePanel({
         </span>
       </div>
 
-      <div
-        className="mt-3 flex items-start gap-2 rounded border p-3 text-xs leading-relaxed"
+      {sources.length > 0 ? (
+        <ul className="space-y-1.5 text-xs">
+          {sources.slice(0, 3).map((src) => (
+            <li
+              key={src.id}
+              className="flex items-center justify-between gap-2 rounded border px-2.5 py-1.5"
+              style={{
+                backgroundColor: 'var(--bg-canvas)',
+                borderColor: 'var(--border-subtle)',
+              }}
+            >
+              <span className="truncate" style={{ color: 'var(--text-bright)' }}>
+                {src.title}
+              </span>
+              <span className="font-mono-ide shrink-0 text-[10px] uppercase" style={{ color: 'var(--accent-info)' }}>
+                {src.kind}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <Link
+        to={`/tracks/${trackId}/notebook`}
+        className="ide-focus flex w-full items-center justify-between rounded px-3 py-2 text-xs font-semibold transition-colors"
         style={{
-          backgroundColor: 'var(--bg-elevated)',
-          borderColor: 'var(--border-subtle)',
-          color: 'var(--text-muted)',
+          backgroundColor: 'var(--accent-primary)',
+          color: '#1E1F22',
         }}
       >
-        <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent-review)' }} aria-hidden="true" />
-        <span>{messages.notebookComingSoon}</span>
-      </div>
+        <span>{messages.openNotebookCta}</span>
+        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+      </Link>
     </aside>
   );
 }

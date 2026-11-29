@@ -425,6 +425,37 @@ export class ProgressStore {
     }));
   }
 
+  listReviewItemsByTrack(trackId: string): ReviewItemRecord[] {
+    const rows = this.db
+      .prepare(
+        `SELECT id, track_id, unit_id, lesson_id, concept_tag, interval_days, due_at, missed_count
+         FROM review_items
+         WHERE track_id = ?
+         ORDER BY missed_count DESC, due_at ASC`,
+      )
+      .all(trackId) as Array<{
+      id: string;
+      track_id: string;
+      unit_id: string;
+      lesson_id: string;
+      concept_tag: string;
+      interval_days: number;
+      due_at: string;
+      missed_count: number;
+    }>;
+
+    return rows.map((row) => ({
+      id: row.id,
+      trackId: row.track_id,
+      unitId: row.unit_id,
+      lessonId: row.lesson_id,
+      conceptTag: row.concept_tag,
+      intervalDays: row.interval_days,
+      dueAt: row.due_at,
+      missedCount: row.missed_count,
+    }));
+  }
+
   getReviewItem(id: string): ReviewItemRecord | null {
     const row = this.db
       .prepare(

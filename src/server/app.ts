@@ -1,4 +1,6 @@
+import path from 'node:path';
 import { Hono } from 'hono';
+import { streamSSE } from 'hono/streaming';
 import { ZodError } from 'zod';
 import {
   ExamSubmitRequestSchema,
@@ -11,13 +13,20 @@ import {
   DraftUpdateRequestSchema,
   ScenarioSubmitRequestSchema,
 } from '../shared/lesson-schema.js';
+import {
+  CreateSourceRequestSchema,
+  ExpandRoadmapRequestSchema,
+  type ExpansionJobSummary,
+} from '../shared/notebook-schema.js';
 import { PreferencesUpdateSchema, type ToolHealthReport } from '../shared/progress-schema.js';
 import { runAzureBicepExercise, type AzureExecFn } from './azure-runner.js';
 import { CourseNotFoundError, loadAllTracks, loadTrackDetail } from './course-loader.js';
 import type { ProgressStore } from './db.js';
 import { runDotnetExercise } from './dotnet-runner.js';
 import { findQuestionByRef, loadExamDiskBundle } from './exam-loader.js';
+import { ExpansionManager } from './expansion-manager.js';
 import { loadLessonDiskBundle } from './lesson-loader.js';
+import { addNotebookSource, getNotebookOverview } from './notebook-service.js';
 import { evaluateScenario } from './scenario-runner.js';
 import { UnsafePathError } from './security.js';
 import { computeNextReviewSchedule } from './spaced-review.js';
@@ -26,6 +35,8 @@ import { probeLocalTools } from './tool-health.js';
 export interface AppDependencies {
   coursesDir: string;
   store: ProgressStore;
+  draftsDir?: string;
+  agyBin?: string;
   probeTools?: () => Promise<ToolHealthReport>;
   azureExecFn?: AzureExecFn;
 }
@@ -33,10 +44,18 @@ export interface AppDependencies {
 export function createApp({
   coursesDir,
   store,
+  draftsDir = path.resolve(coursesDir, '..', '.learn-sandbox', 'drafts'),
+  agyBin,
   probeTools = () => probeLocalTools(),
   azureExecFn,
 }: AppDependencies): Hono {
   const app = new Hono();
+  const expansionManager = new ExpansionManager({
+    coursesDir,
+    draftsDir,
+    agyBin,
+    azureExecFn,
+  });
 
   app.onError((error, c) => {
     if (error instanceof UnsafePathError) {
@@ -419,6 +438,90 @@ export function createApp({
     const body = await c.req.json();
     const snapshot = store.importSnapshot(body);
     return c.json({ imported: true, snapshot, overview: store.getOverview() });
+  });
+
+  app.get('/api/notebook/:trackId', async (c) => {
+    const { trackId } = c.req.param();
+    const overview = await getNotebookOverview(coursesDir, store, trackId, expansionManager.listJobs());
+    return c.json(overview);
+  });
+
+  app.post('/api/notebook/:trackId/sources', async (c) => {
+    const { trackId } = c.req.param();
+    const body = await c.req.json();
+    const parsed = CreateSourceRequestSchema.parse(body);
+    const source = await addNotebookSource(coursesDir, trackId, parsed);
+    return c.json({ source }, 201);
+  });
+
+  app.post('/api/notebook/:trackId/expand', async (c) => {
+    const { trackId } = c.req.param();
+    const body = await c.req.json();
+    const parsed = ExpandRoadmapRequestSchema.parse(body);
+    const job = await expansionManager.startJob(trackId, parsed, store);
+    return c.json({ job }, 202);
+  });
+
+  app.get('/api/notebook/jobs/:jobId', (c) => {
+    const { jobId } = c.req.param();
+    return c.json({ job: expansionManager.getJob(jobId) });
+  });
+
+  app.get('/api/notebook/jobs/:jobId/stream', (c) => {
+    const { jobId } = c.req.param();
+    const initial = expansionManager.getJob(jobId);
+
+    return streamSSE(c, async (stream) => {
+      await stream.writeSSE({ event: 'snapshot', data: JSON.stringify(initial) });
+
+      const terminalStates = new Set([
+        'ready_for_review',
+        'validation_failed',
+        'applied',
+        'rolled_back',
+        'cancelled',
+        'error',
+      ]);
+      if (terminalStates.has(initial.status)) {
+        return;
+      }
+
+      await new Promise<void>((resolve) => {
+        const unsubscribe = expansionManager.subscribe(jobId, (snapshot: ExpansionJobSummary) => {
+          void stream.writeSSE({ event: 'snapshot', data: JSON.stringify(snapshot) });
+          if (terminalStates.has(snapshot.status)) {
+            unsubscribe();
+            resolve();
+          }
+        });
+        stream.onAbort(() => {
+          unsubscribe();
+          resolve();
+        });
+      });
+    });
+  });
+
+  app.post('/api/notebook/jobs/:jobId/cancel', (c) => {
+    const { jobId } = c.req.param();
+    return c.json({ job: expansionManager.cancelJob(jobId) });
+  });
+
+  app.post('/api/notebook/jobs/:jobId/apply', async (c) => {
+    const { jobId } = c.req.param();
+    try {
+      const job = await expansionManager.applyJob(jobId);
+      return c.json({ job });
+    } catch (error) {
+      if (error instanceof CourseNotFoundError || error instanceof UnsafePathError) throw error;
+      return c.json({ error: error instanceof Error ? error.message : 'Cannot apply job' }, 400);
+    }
+  });
+
+  app.post('/api/notebook/jobs/:jobId/rollback', async (c) => {
+    const { jobId } = c.req.param();
+    const job = await expansionManager.rollbackJob(jobId);
+    return c.json({ job });
   });
 
   return app;

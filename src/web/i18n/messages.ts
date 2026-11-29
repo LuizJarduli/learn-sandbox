@@ -94,6 +94,33 @@ export interface StudioMessages {
   reviewCorrectLabel: string;
   reviewIncorrectLabel: string;
   reviewIntervalLabel: string;
+  openNotebookCta: string;
+  notebookPageTitle: string;
+  addSourceTitle: string;
+  sourceTitlePlaceholder: string;
+  sourceUrlPlaceholder: string;
+  sourceNotesPlaceholder: string;
+  sourceMarkdownPlaceholder: string;
+  addSourceButton: string;
+  sourcesListTitle: string;
+  noSourcesYet: string;
+  citedLessonsLabel: string;
+  weakConceptsTitle: string;
+  noWeakConcepts: string;
+  expandRoadmapTitle: string;
+  expandGoalLabel: string;
+  expandGoalPlaceholder: string;
+  expandModelLabel: string;
+  expandTimeoutLabel: string;
+  expandStartButton: string;
+  copyAgentPromptButton: string;
+  promptCopiedLabel: string;
+  cancelJobButton: string;
+  approveApplyButton: string;
+  rollbackButton: string;
+  validationReportTitle: string;
+  diffSummaryTitle: string;
+  liveStreamTitle: string;
 }
 
 const MESSAGES: Record<Locale, StudioMessages> = {
@@ -123,7 +150,7 @@ const MESSAGES: Record<Locale, StudioMessages> = {
     notebookTabTitle: 'Notebook',
     notebookTabSummary: 'Per-Track Sources and citations used to generate validated Expansion Drafts.',
     sourcesCountLabel: 'Sources indexed',
-    notebookComingSoon: 'Full URL/markdown/PDF ingestion and one-click agy Expansion Drafts unlock in Slice 04.',
+    notebookComingSoon: 'Add docs, notes, or PDFs and launch local agy Expansion Drafts.',
     unitStatusReady: 'Playable',
     unitStatusPlanned: 'Planned Skeleton',
     checkpointBadge: 'Checkpoint Exam',
@@ -191,6 +218,33 @@ const MESSAGES: Record<Locale, StudioMessages> = {
     reviewCorrectLabel: 'Locked in!',
     reviewIncorrectLabel: 'Scheduled for immediate retry',
     reviewIntervalLabel: 'Next review in',
+    openNotebookCta: 'Open Notebook & Expand',
+    notebookPageTitle: 'Source Notebook & Expansion Drafts',
+    addSourceTitle: 'Add Source',
+    sourceTitlePlaceholder: 'Source title (e.g. EF Core NoTracking Guide)',
+    sourceUrlPlaceholder: 'https://learn.microsoft.com/...',
+    sourceNotesPlaceholder: 'Optional key takeaways or syllabus notes...',
+    sourceMarkdownPlaceholder: 'Paste study notes, architecture excerpts, or docs...',
+    addSourceButton: 'Save Source',
+    sourcesListTitle: 'Indexed Sources',
+    noSourcesYet: 'No Sources added to this Track yet.',
+    citedLessonsLabel: 'Cited in',
+    weakConceptsTitle: 'Spaced Review Weak Concepts',
+    noWeakConcepts: 'No missed concepts recorded yet.',
+    expandRoadmapTitle: 'Expand Roadmap via agy',
+    expandGoalLabel: 'Expansion Goal',
+    expandGoalPlaceholder: 'e.g. Add Unit 03 Lessons on EF Core AsNoTracking and Split Queries from my Sources...',
+    expandModelLabel: 'Model (optional)',
+    expandTimeoutLabel: 'Timeout (sec)',
+    expandStartButton: 'Expand Roadmap',
+    copyAgentPromptButton: 'Copy Agent Prompt',
+    promptCopiedLabel: 'Prompt copied',
+    cancelJobButton: 'Cancel Run',
+    approveApplyButton: 'Approve & Apply',
+    rollbackButton: 'Rollback',
+    validationReportTitle: 'Automated Draft Validation',
+    diffSummaryTitle: 'Staged File Diff',
+    liveStreamTitle: 'Expansion Draft Stream',
   },
   'pt-br': {
     brandTitle: 'learn-sandbox',
@@ -218,7 +272,7 @@ const MESSAGES: Record<Locale, StudioMessages> = {
     notebookTabTitle: 'Notebook',
     notebookTabSummary: 'Sources por Track e citações usadas para gerar Expansion Drafts validados.',
     sourcesCountLabel: 'Sources indexados',
-    notebookComingSoon: 'Ingestão de URLs/markdown/PDFs e Expansion Drafts com agy chegam na Fatia 04.',
+    notebookComingSoon: 'Adicione links, notas ou PDFs e gere Expansion Drafts validados via agy.',
     unitStatusReady: 'Jogável',
     unitStatusPlanned: 'Esqueleto Planejado',
     checkpointBadge: 'Checkpoint Exam',
@@ -262,8 +316,8 @@ const MESSAGES: Record<Locale, StudioMessages> = {
     azureAssertionsPassed: 'Todas as regras de segurança e arquitetura Azure passaram',
     azureAssertionsFailed: 'Falha nas verificações do template Azure',
     bicepCliMissingTip: 'az bicep CLI não instalado — rodando checagens estruturais offline (setup opcional:',
-    bicepCompiledOk: 'az bicep build compilou sem erros',
     bicepCompileFailed: 'az bicep build reportou erros de sintaxe/tipo',
+    bicepCompiledOk: 'az bicep build compilou sem erros',
     lockedUnitLabel: 'Conclua o Checkpoint Exam anterior para liberar',
     testOutLabel: 'Test Out',
     testOutConfirmLabel: 'Pular com Test-Out',
@@ -286,6 +340,33 @@ const MESSAGES: Record<Locale, StudioMessages> = {
     reviewCorrectLabel: 'Consolidado!',
     reviewIncorrectLabel: 'Agendado para revisão imediata',
     reviewIntervalLabel: 'Próxima revisão em',
+    openNotebookCta: 'Abrir Notebook & Expandir',
+    notebookPageTitle: 'Notebook de Sources & Expansion Drafts',
+    addSourceTitle: 'Adicionar Source',
+    sourceTitlePlaceholder: 'Título do Source (ex: Guia EF Core NoTracking)',
+    sourceUrlPlaceholder: 'https://learn.microsoft.com/...',
+    sourceNotesPlaceholder: 'Anotações ou objetivos opcionais...',
+    sourceMarkdownPlaceholder: 'Cole anotações de estudo, trechos de docs ou requisitos...',
+    addSourceButton: 'Salvar Source',
+    sourcesListTitle: 'Sources Indexados',
+    noSourcesYet: 'Nenhum Source adicionado nesta Track ainda.',
+    citedLessonsLabel: 'Citado em',
+    weakConceptsTitle: 'Lacunas do Spaced Review',
+    noWeakConcepts: 'Nenhum conceito errado registrado ainda.',
+    expandRoadmapTitle: 'Expandir Roadmap com agy',
+    expandGoalLabel: 'Objetivo da Expansão',
+    expandGoalPlaceholder: 'ex: Criar Lessons da Unit 03 sobre AsNoTracking e Split Queries com meus Sources...',
+    expandModelLabel: 'Modelo (opcional)',
+    expandTimeoutLabel: 'Timeout (seg)',
+    expandStartButton: 'Expandir Roadmap',
+    copyAgentPromptButton: 'Copiar Prompt do Agente',
+    promptCopiedLabel: 'Prompt copiado',
+    cancelJobButton: 'Cancelar Execução',
+    approveApplyButton: 'Aprovar & Aplicar',
+    rollbackButton: 'Rollback',
+    validationReportTitle: 'Validação Automática do Draft',
+    diffSummaryTitle: 'Diff de Arquivos',
+    liveStreamTitle: 'Stream do Expansion Draft',
   },
 };
 

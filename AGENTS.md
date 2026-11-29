@@ -9,6 +9,7 @@
 - `pnpm run dev:web` — starts Vite dev server
 - `pnpm test` — runs Vitest unit, contract, and component suite
 - `pnpm run validate:courses` — validates `courses/` YAML manifests, bilingual parity, and exercise checks
+- `pnpm run test:e2e` — runs Playwright end-to-end suite against isolated temp state
 - `pnpm run build` — runs `tsc --noEmit && vite build`
 - `~/.agents/skills/impeccable/scripts/impeccable detect --json <files>` — UI visual & anti-slop detector
 - `agent-browser` — live browser visual, responsive, console-error, and interactive UX verification
@@ -48,4 +49,4 @@ Installed in `.agents/skills/`:
 - `no-passthrough-components` — prevents stateless single-element wrapper components
 - `modern-web-guidance` — Baseline HTML, CSS, and Web APIs
 - `tdd` — behavior-first Red-Green-Refactor testing
-- `course-author` — *(added in Slice 04)* Notebook Source ingestion and Expansion Draft authoring
+- `course-author` — Notebook Source ingestion and validated Expansion Draft authoring

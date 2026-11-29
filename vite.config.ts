@@ -6,10 +6,10 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     host: '127.0.0.1',
-    port: 5173,
+    port: Number(process.env.VITE_PORT ?? 5173),
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:4321',
+        target: `http://127.0.0.1:${process.env.VITE_API_PORT ?? 4321}`,
         changeOrigin: false,
       },
     },

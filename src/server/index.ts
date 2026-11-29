@@ -4,12 +4,14 @@ import { createApp } from './app.js';
 import { ProgressStore } from './db.js';
 
 const rootDir = process.cwd();
-const coursesDir = path.join(rootDir, 'courses');
-const dbPath = path.join(rootDir, '.learn-sandbox', 'progress.db');
+const coursesDir = process.env.LEARN_SANDBOX_COURSES_DIR ?? path.join(rootDir, 'courses');
+const dbPath = process.env.LEARN_SANDBOX_DB_PATH ?? path.join(rootDir, '.learn-sandbox', 'progress.db');
+const draftsDir = process.env.LEARN_SANDBOX_DRAFTS_DIR ?? path.join(rootDir, '.learn-sandbox', 'drafts');
+const agyBin = process.env.LEARN_SANDBOX_AGY_BIN;
 const port = Number(process.env.PORT ?? 4321);
 
 const store = new ProgressStore(dbPath);
-const app = createApp({ coursesDir, store });
+const app = createApp({ coursesDir, store, draftsDir, agyBin });
 
 // Bind strictly to 127.0.0.1 so local runners and filesystem endpoints are never exposed on the LAN.
 const server = serve(
