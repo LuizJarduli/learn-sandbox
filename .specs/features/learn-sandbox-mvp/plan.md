@@ -112,6 +112,7 @@ Learn Sandbox ships complete **Foundations -> Practitioner -> Architect** roadma
 ## Slices
 
 ### 01 - Repo Foundation, Agent Setup, Darcula Design System & Bilingual Roadmap Shell
+**Issue:** [#1](https://github.com/LuizJarduli/learn-sandbox/issues/1)
 **Delivery:** Bootable local-first studio (`127.0.0.1` Hono API + Vite React 19 TypeScript app + SQLite progress store + `global.json` pinned `.NET 10 LTS`) styled with JetBrains/Android Studio Darcula typography (`JetBrains Mono` + `Inter`) and colors, displaying the **"Continue in 10 min" Studio Home**, Track switcher, streak/daily goal ring, `EN`/`pt-BR` toggle, tool health banner, and the full Foundations -> Practitioner -> Architect roadmap skeleton read from disk.
 **Blocked by:** none
 **Acceptance criteria:**
@@ -127,6 +128,7 @@ Learn Sandbox ships complete **Foundations -> Practitioner -> Architect** roadma
 ---
 
 ### 02 - Split-Pane Workspace, Scenario Drills, Local .NET Runner & .NET Pilot Track (Units 01–02)
+**Issue:** [#2](https://github.com/LuizJarduli/learn-sandbox/issues/2)
 **Delivery:** Complete Angular.dev/SvelteKit-style split-pane Lesson & Mini-Lab workspace with CodeMirror 6 Darcula multi-file editor, bottom Run/Test Console, warm-cached local `dotnet test` runner, scenario drill evaluator, draft persistence across language switches, and **2 fully playable `.NET` Units** (C# & .NET Mental Model + Async/DI/Minimal APIs, each with bilingual prose, official Microsoft Docs links, interactive C# exercises, and a multi-file Mini-Lab).
 **Blocked by:** 01 - Repo Foundation, Agent Setup, Darcula Design System & Bilingual Roadmap Shell
 **Acceptance criteria:**
@@ -142,6 +144,7 @@ Learn Sandbox ships complete **Foundations -> Practitioner -> Architect** roadma
 ---
 
 ### 03 - Offline Azure Bicep Runner, Checkpoint Exams, Test-Out, Spaced Review & Azure Pilot Track (Units 01–02)
+**Issue:** [#3](https://github.com/LuizJarduli/learn-sandbox/issues/3)
 **Delivery:** Offline Azure Bicep/config validator, **Checkpoint Exam** runner (`>=80%` pass bar mixing scenario questions + a live code/config fix), soft-gating Unit unlocks with **Test-Out** skip, daily **Spaced Review** queue fed by missed answers, and **2 fully playable `Azure` Units** (`AZ-900` Cloud & Security Foundations + `AZ-204`/`AZ-305` Compute, Messaging & Observability, each with Bicep Mini-Labs and Checkpoint Exams for both `.NET` and `Azure`).
 **Blocked by:** 02 - Split-Pane Workspace, Scenario Drills, Local .NET Runner & .NET Pilot Track (Units 01–02)
 **Acceptance criteria:**
@@ -157,6 +160,7 @@ Learn Sandbox ships complete **Foundations -> Practitioner -> Architect** roadma
 ---
 
 ### 04 - Source Notebook, `course-author` Skill, One-Click `agy` Expansion Draft Pipeline & E2E Suite
+**Issue:** [#4](https://github.com/LuizJarduli/learn-sandbox/issues/4)
 **Delivery:** Full in-app **Notebook** tab to manage Track **Sources** (URLs, markdown notes, PDFs) and lesson citations, the `.agents/skills/course-author/SKILL.md` authoring workflow, one-click **Expand Roadmap** spawning local `agy` (`--output-format stream-json`, configurable model & timeout, cancellable via SSE) into an isolated **Expansion Draft** gated by automated schema + `dotnet test` + Bicep validation with **Approve & Apply** / **Rollback** (plus **Copy Agent Prompt** fallback), and the Playwright E2E suite.
 **Blocked by:** 03 - Offline Azure Bicep Runner, Checkpoint Exams, Test-Out, Spaced Review & Azure Pilot Track (Units 01–02)
 **Acceptance criteria:**
