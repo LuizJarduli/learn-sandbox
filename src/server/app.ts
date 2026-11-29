@@ -1,27 +1,41 @@
 import { Hono } from 'hono';
 import { ZodError } from 'zod';
 import {
+  ExamSubmitRequestSchema,
+  ReviewAnswerRequestSchema,
+} from '../shared/exam-schema.js';
+import {
+  AzureBicepRunRequestSchema,
   DotnetRunRequestSchema,
   DraftResetRequestSchema,
   DraftUpdateRequestSchema,
   ScenarioSubmitRequestSchema,
 } from '../shared/lesson-schema.js';
 import { PreferencesUpdateSchema, type ToolHealthReport } from '../shared/progress-schema.js';
+import { runAzureBicepExercise, type AzureExecFn } from './azure-runner.js';
 import { CourseNotFoundError, loadAllTracks, loadTrackDetail } from './course-loader.js';
 import type { ProgressStore } from './db.js';
 import { runDotnetExercise } from './dotnet-runner.js';
+import { findQuestionByRef, loadExamDiskBundle } from './exam-loader.js';
 import { loadLessonDiskBundle } from './lesson-loader.js';
 import { evaluateScenario } from './scenario-runner.js';
 import { UnsafePathError } from './security.js';
+import { computeNextReviewSchedule } from './spaced-review.js';
 import { probeLocalTools } from './tool-health.js';
 
 export interface AppDependencies {
   coursesDir: string;
   store: ProgressStore;
   probeTools?: () => Promise<ToolHealthReport>;
+  azureExecFn?: AzureExecFn;
 }
 
-export function createApp({ coursesDir, store, probeTools = () => probeLocalTools() }: AppDependencies): Hono {
+export function createApp({
+  coursesDir,
+  store,
+  probeTools = () => probeLocalTools(),
+  azureExecFn,
+}: AppDependencies): Hono {
   const app = new Hono();
 
   app.onError((error, c) => {
@@ -89,7 +103,8 @@ export function createApp({ coursesDir, store, probeTools = () => probeLocalTool
       parsed.unitId,
       parsed.lessonId,
     );
-    const editableFiles = bundle.manifest.dotnet?.editableFiles ?? [];
+    const editableFiles =
+      bundle.manifest.dotnet?.editableFiles ?? bundle.manifest.azureBicep?.editableFiles ?? [];
     if (!editableFiles.includes(parsed.filePath)) {
       throw new UnsafePathError(`Draft file "${parsed.filePath}" is not editable`);
     }
@@ -152,6 +167,19 @@ export function createApp({ coursesDir, store, probeTools = () => probeLocalTool
     }
 
     const result = evaluateScenario(bundle.manifest.scenario.questions, parsed.answers);
+    const missedItems = result.results
+      .filter((item) => !item.correct)
+      .map((item) => ({
+        id: `${parsed.trackId}:${parsed.unitId}:${parsed.lessonId}:${item.questionId}`,
+        trackId: parsed.trackId,
+        unitId: parsed.unitId,
+        lessonId: parsed.lessonId,
+        conceptTag: item.conceptTag,
+      }));
+    if (missedItems.length > 0) {
+      store.enqueueReviewItems(missedItems);
+    }
+
     const progress = store.recordLessonOutcome({
       trackId: parsed.trackId,
       unitId: parsed.unitId,
@@ -162,6 +190,225 @@ export function createApp({ coursesDir, store, probeTools = () => probeLocalTool
     });
 
     return c.json({ result, progress, overview: store.getOverview() });
+  });
+
+  app.post('/api/runner/azure', async (c) => {
+    const body = await c.req.json();
+    const parsed = AzureBicepRunRequestSchema.parse(body);
+    const bundle = await loadLessonDiskBundle(
+      coursesDir,
+      parsed.trackId,
+      parsed.unitId,
+      parsed.lessonId,
+    );
+    if (!bundle.manifest.azureBicep) {
+      return c.json({ error: 'Lesson does not define an Azure Bicep exercise' }, 400);
+    }
+
+    const result = await runAzureBicepExercise({
+      config: bundle.manifest.azureBicep,
+      starterFiles: bundle.starterFiles,
+      submittedFiles: parsed.files,
+      execFn: azureExecFn,
+    });
+
+    const passedAssertions = result.assertionResults.filter((item) => item.passed).length;
+    const totalAssertions = result.assertionResults.length;
+    const score = totalAssertions > 0 ? Math.round((passedAssertions / totalAssertions) * 100) : 0;
+
+    const progress = store.recordLessonOutcome({
+      trackId: parsed.trackId,
+      unitId: parsed.unitId,
+      lessonId: parsed.lessonId,
+      passed: result.passed,
+      score: result.passed ? 100 : Math.min(99, score),
+      estimatedMinutes: bundle.manifest.estimatedMinutes,
+    });
+
+    return c.json({ result, progress, overview: store.getOverview() });
+  });
+
+  app.get('/api/exams/:trackId/:unitId', async (c) => {
+    const { trackId, unitId } = c.req.param();
+    const bundle = await loadExamDiskBundle(coursesDir, trackId, unitId);
+    const attempts = store.getExamAttempts(trackId, unitId);
+    return c.json({
+      manifest: bundle.manifest,
+      starterFiles: bundle.starterFiles,
+      solutionFiles: bundle.solutionFiles,
+      attempts,
+    });
+  });
+
+  app.post('/api/exams/:trackId/:unitId/submit', async (c) => {
+    const { trackId, unitId } = c.req.param();
+    const body = await c.req.json();
+    const parsed = ExamSubmitRequestSchema.parse(body);
+
+    const track = await loadTrackDetail(coursesDir, trackId);
+    const bundle = await loadExamDiskBundle(coursesDir, trackId, unitId);
+    const scenarioEval = evaluateScenario(bundle.manifest.questions, parsed.answers);
+
+    let liveChallengePassed = false;
+    let liveChallengeResult;
+    if (bundle.manifest.liveChallenge.kind === 'dotnet-code') {
+      if (!bundle.manifest.liveChallenge.dotnet) {
+        return c.json({ error: 'Exam live challenge missing dotnet config' }, 400);
+      }
+      liveChallengeResult = await runDotnetExercise({
+        config: bundle.manifest.liveChallenge.dotnet,
+        starterFiles: bundle.starterFiles,
+        testFiles: bundle.testFiles,
+        submittedFiles: parsed.files,
+      });
+      liveChallengePassed = liveChallengeResult.passed;
+    } else {
+      if (!bundle.manifest.liveChallenge.azureBicep) {
+        return c.json({ error: 'Exam live challenge missing azureBicep config' }, 400);
+      }
+      liveChallengeResult = await runAzureBicepExercise({
+        config: bundle.manifest.liveChallenge.azureBicep,
+        starterFiles: bundle.starterFiles,
+        submittedFiles: parsed.files,
+        execFn: azureExecFn,
+      });
+      liveChallengePassed = liveChallengeResult.passed;
+    }
+
+    const totalWeight = bundle.manifest.questions.length + 2;
+    const earnedWeight = scenarioEval.correctCount + (liveChallengePassed ? 2 : 0);
+    const score = Math.round((earnedWeight / totalWeight) * 100);
+    const passed = score >= bundle.manifest.passThreshold && liveChallengePassed;
+
+    const missedItems = scenarioEval.results
+      .filter((item) => !item.correct)
+      .map((item) => ({
+        id: `${trackId}:${unitId}:exam:${item.questionId}`,
+        trackId,
+        unitId,
+        lessonId: 'exam',
+        conceptTag: item.conceptTag,
+      }));
+    if (missedItems.length > 0) {
+      store.enqueueReviewItems(missedItems);
+    }
+
+    store.recordExamAttempt({
+      trackId,
+      unitId,
+      score,
+      passed,
+      testOut: Boolean(parsed.testOut),
+      missedQuestionIds: scenarioEval.results.filter((r) => !r.correct).map((r) => r.questionId),
+    });
+    store.recordStudyActivity({ minutes: passed ? bundle.manifest.estimatedMinutes : 4 });
+
+    let unlockedUnitId: string | null = null;
+    if (passed) {
+      const currentIdx = track.units.findIndex((unit) => unit.id === unitId);
+      const nextUnit = currentIdx >= 0 ? track.units[currentIdx + 1] : undefined;
+      if (nextUnit) unlockedUnitId = nextUnit.id;
+    }
+
+    return c.json({
+      result: {
+        passed,
+        score,
+        passThreshold: bundle.manifest.passThreshold,
+        scenarioCorrect: scenarioEval.correctCount,
+        scenarioTotal: scenarioEval.totalCount,
+        liveChallengePassed,
+        liveChallengeKind: bundle.manifest.liveChallenge.kind,
+        liveChallengeResult,
+        questionResults: scenarioEval.results,
+        unlockedUnitId,
+        queuedReviewCount: missedItems.length,
+      },
+      overview: store.getOverview(),
+    });
+  });
+
+  app.post('/api/units/:trackId/:unitId/test-out', async (c) => {
+    const { trackId, unitId } = c.req.param();
+    const track = await loadTrackDetail(coursesDir, trackId);
+    const exists = track.units.some((unit) => unit.id === unitId);
+    if (!exists) {
+      throw new CourseNotFoundError(`Unit "${trackId}/${unitId}" was not found`);
+    }
+
+    store.recordExamAttempt({
+      trackId,
+      unitId,
+      score: 100,
+      passed: true,
+      testOut: true,
+      missedQuestionIds: [],
+    });
+
+    return c.json({ unlocked: true, overview: store.getOverview() });
+  });
+
+  app.get('/api/review/due', async (c) => {
+    const dueRecords = store.listDueReviewItems();
+    const hydrated = await Promise.all(
+      dueRecords.map(async (record) => {
+        const questionId = record.id.split(':').pop() ?? '';
+        const question = await findQuestionByRef(coursesDir, {
+          trackId: record.trackId,
+          unitId: record.unitId,
+          lessonId: record.lessonId,
+          questionId,
+        });
+        return question ? { ...record, question } : null;
+      }),
+    );
+
+    return c.json({
+      items: hydrated.filter((item): item is NonNullable<typeof item> => item !== null),
+    });
+  });
+
+  app.post('/api/review/:itemId/answer', async (c) => {
+    const { itemId } = c.req.param();
+    const body = await c.req.json();
+    const parsed = ReviewAnswerRequestSchema.parse(body);
+
+    const record = store.getReviewItem(itemId);
+    if (!record) {
+      throw new CourseNotFoundError(`Review item "${itemId}" was not found`);
+    }
+
+    const questionId = record.id.split(':').pop() ?? '';
+    const question = await findQuestionByRef(coursesDir, {
+      trackId: record.trackId,
+      unitId: record.unitId,
+      lessonId: record.lessonId,
+      questionId,
+    });
+    if (!question) {
+      throw new CourseNotFoundError(`Question source for "${itemId}" was not found`);
+    }
+
+    const correct = parsed.selectedOptionId === question.correctOptionId;
+    const schedule = computeNextReviewSchedule({
+      currentIntervalDays: record.intervalDays,
+      correct,
+    });
+    const updated = store.updateReviewItemSchedule(itemId, {
+      intervalDays: schedule.intervalDays,
+      dueAt: schedule.dueAt,
+      missedCount: correct ? record.missedCount : record.missedCount + 1,
+    });
+    store.recordStudyActivity({ minutes: 2 });
+
+    return c.json({
+      correct,
+      correctOptionId: question.correctOptionId,
+      explanation: question.explanation,
+      nextIntervalDays: updated.intervalDays,
+      dueAt: updated.dueAt,
+      overview: store.getOverview(),
+    });
   });
 
   app.get('/api/progress/export', (c) => {

@@ -301,6 +301,182 @@ export class ProgressStore {
     return nextRecord;
   }
 
+  recordExamAttempt(input: {
+    trackId: string;
+    unitId: string;
+    score: number;
+    passed: boolean;
+    testOut: boolean;
+    missedQuestionIds: string[];
+    now?: Date;
+  }): ExamAttemptRecord {
+    const createdAt = (input.now ?? new Date()).toISOString();
+    const info = this.db
+      .prepare(
+        `INSERT INTO exam_attempts (track_id, unit_id, score, passed, test_out, missed_question_ids, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .run(
+        input.trackId,
+        input.unitId,
+        input.score,
+        input.passed ? 1 : 0,
+        input.testOut ? 1 : 0,
+        JSON.stringify(input.missedQuestionIds),
+        createdAt,
+      );
+
+    return {
+      id: Number(info.lastInsertRowid),
+      trackId: input.trackId,
+      unitId: input.unitId,
+      score: input.score,
+      passed: input.passed,
+      testOut: input.testOut,
+      missedQuestionIds: input.missedQuestionIds,
+      createdAt,
+    };
+  }
+
+  getExamAttempts(trackId: string, unitId: string): ExamAttemptRecord[] {
+    const rows = this.db
+      .prepare(
+        `SELECT id, track_id, unit_id, score, passed, test_out, missed_question_ids, created_at
+         FROM exam_attempts
+         WHERE track_id = ? AND unit_id = ?
+         ORDER BY id DESC`,
+      )
+      .all(trackId, unitId) as Array<{
+      id: number;
+      track_id: string;
+      unit_id: string;
+      score: number;
+      passed: number;
+      test_out: number;
+      missed_question_ids: string;
+      created_at: string;
+    }>;
+
+    return rows.map((row) => ({
+      id: row.id,
+      trackId: row.track_id,
+      unitId: row.unit_id,
+      score: row.score,
+      passed: row.passed === 1,
+      testOut: row.test_out === 1,
+      missedQuestionIds: JSON.parse(row.missed_question_ids) as string[],
+      createdAt: row.created_at,
+    }));
+  }
+
+  enqueueReviewItems(
+    items: Array<{
+      id: string;
+      trackId: string;
+      unitId: string;
+      lessonId: string;
+      conceptTag: string;
+      now?: Date;
+    }>,
+  ): void {
+    const stmt = this.db.prepare(
+      `INSERT INTO review_items (id, track_id, unit_id, lesson_id, concept_tag, interval_days, due_at, missed_count)
+       VALUES (?, ?, ?, ?, ?, 0, ?, 1)
+       ON CONFLICT(id) DO UPDATE SET
+         interval_days = 0,
+         due_at = excluded.due_at,
+         missed_count = missed_count + 1`,
+    );
+
+    for (const item of items) {
+      const dueAt = (item.now ?? new Date()).toISOString();
+      stmt.run(item.id, item.trackId, item.unitId, item.lessonId, item.conceptTag, dueAt);
+    }
+  }
+
+  listDueReviewItems(now = new Date()): ReviewItemRecord[] {
+    const rows = this.db
+      .prepare(
+        `SELECT id, track_id, unit_id, lesson_id, concept_tag, interval_days, due_at, missed_count
+         FROM review_items
+         WHERE due_at <= ?
+         ORDER BY due_at ASC, missed_count DESC`,
+      )
+      .all(now.toISOString()) as Array<{
+      id: string;
+      track_id: string;
+      unit_id: string;
+      lesson_id: string;
+      concept_tag: string;
+      interval_days: number;
+      due_at: string;
+      missed_count: number;
+    }>;
+
+    return rows.map((row) => ({
+      id: row.id,
+      trackId: row.track_id,
+      unitId: row.unit_id,
+      lessonId: row.lesson_id,
+      conceptTag: row.concept_tag,
+      intervalDays: row.interval_days,
+      dueAt: row.due_at,
+      missedCount: row.missed_count,
+    }));
+  }
+
+  getReviewItem(id: string): ReviewItemRecord | null {
+    const row = this.db
+      .prepare(
+        `SELECT id, track_id, unit_id, lesson_id, concept_tag, interval_days, due_at, missed_count
+         FROM review_items
+         WHERE id = ?`,
+      )
+      .get(id) as
+      | {
+          id: string;
+          track_id: string;
+          unit_id: string;
+          lesson_id: string;
+          concept_tag: string;
+          interval_days: number;
+          due_at: string;
+          missed_count: number;
+        }
+      | undefined;
+
+    if (!row) return null;
+    return {
+      id: row.id,
+      trackId: row.track_id,
+      unitId: row.unit_id,
+      lessonId: row.lesson_id,
+      conceptTag: row.concept_tag,
+      intervalDays: row.interval_days,
+      dueAt: row.due_at,
+      missedCount: row.missed_count,
+    };
+  }
+
+  updateReviewItemSchedule(
+    id: string,
+    update: { intervalDays: number; dueAt: string; missedCount: number },
+  ): ReviewItemRecord {
+    this.db
+      .prepare(
+        `UPDATE review_items
+         SET interval_days = ?, due_at = ?, missed_count = ?
+         WHERE id = ?`,
+      )
+      .run(update.intervalDays, update.dueAt, update.missedCount, id);
+
+    const updated = this.getReviewItem(id);
+    if (!updated) {
+      throw new Error(`Review item "${id}" disappeared during update`);
+    }
+    return updated;
+  }
+
   getOverview(now = new Date()): ProgressOverview {
     const preferences = this.getPreferences();
     const today = todayIsoDate(now);

@@ -15,6 +15,7 @@ import {
 import ReactMarkdown from 'react-markdown';
 import { Link, useParams } from 'react-router-dom';
 import remarkGfm from 'remark-gfm';
+import { AzureConsolePanel } from '../components/AzureConsolePanel.js';
 import { DarculaCodeEditor } from '../components/DarculaCodeEditor.js';
 import { RunConsolePanel } from '../components/RunConsolePanel.js';
 import { ScenarioDrillPanel } from '../components/ScenarioDrillPanel.js';
@@ -274,8 +275,13 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
   }
 
   const { lesson } = workspace;
-  const editableFiles = lesson.manifest.dotnet?.editableFiles ?? Object.keys(workspace.files);
+  const isAzureBicep = lesson.manifest.exerciseKind === 'azure-bicep';
+  const editableFiles =
+    lesson.manifest.dotnet?.editableFiles ??
+    lesson.manifest.azureBicep?.editableFiles ??
+    Object.keys(workspace.files);
   const hints = lesson.manifest.hints;
+  const isRunningCode = isAzureBicep ? workspace.runningAzure : workspace.runningDotnet;
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -461,8 +467,8 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
 
                   <button
                     type="button"
-                    disabled={workspace.runningDotnet}
-                    onClick={() => void workspace.runDotnet()}
+                    disabled={isRunningCode}
+                    onClick={() => void (isAzureBicep ? workspace.runAzure() : workspace.runDotnet())}
                     className="ide-focus inline-flex items-center gap-1.5 rounded px-3 py-1 text-xs font-semibold disabled:opacity-60"
                     style={{
                       backgroundColor: 'var(--accent-primary)',
@@ -470,7 +476,15 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
                     }}
                   >
                     <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>{workspace.runningDotnet ? messages.runningTestsLabel : messages.runTestsLabel}</span>
+                    <span>
+                      {isRunningCode
+                        ? isAzureBicep
+                          ? messages.runningAzureChecksLabel
+                          : messages.runningTestsLabel
+                        : isAzureBicep
+                          ? messages.runAzureChecksLabel
+                          : messages.runTestsLabel}
+                    </span>
                   </button>
                 </div>
               </div>
@@ -478,16 +492,27 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
               <DarculaCodeEditor
                 value={workspace.files[workspace.activeFile] ?? ''}
                 theme={theme}
+                language={isAzureBicep ? 'bicep' : 'csharp'}
                 ariaLabel={`Code editor for ${workspace.activeFile}`}
                 onChange={(nextValue) => workspace.updateFileContent(workspace.activeFile, nextValue)}
               />
 
-              <RunConsolePanel
-                running={workspace.runningDotnet}
-                result={workspace.dotnetResult}
-                error={workspace.dotnetError}
-                messages={messages}
-              />
+              {isAzureBicep ? (
+                <AzureConsolePanel
+                  running={workspace.runningAzure}
+                  locale={locale}
+                  result={workspace.azureResult}
+                  error={workspace.azureError}
+                  messages={messages}
+                />
+              ) : (
+                <RunConsolePanel
+                  running={workspace.runningDotnet}
+                  result={workspace.dotnetResult}
+                  error={workspace.dotnetError}
+                  messages={messages}
+                />
+              )}
             </>
           )}
         </section>

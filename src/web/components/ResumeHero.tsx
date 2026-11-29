@@ -76,8 +76,9 @@ export function ResumeHero({
             >
               {messages.continueInTenMin}
             </span>
-            <span
-              className="font-mono-ide inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px]"
+            <Link
+              to="/review"
+              className="ide-focus font-mono-ide inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] transition-colors hover:bg-[var(--bg-hover)]"
               style={{
                 backgroundColor: 'var(--bg-canvas)',
                 borderColor: dueReviewCount > 0 ? 'var(--accent-review)' : 'var(--border-subtle)',
@@ -86,7 +87,7 @@ export function ResumeHero({
             >
               <RotateCcw className="h-3 w-3" aria-hidden="true" />
               {messages.dueForReview} (<span className="tabular-telemetry">{dueReviewCount}</span>)
-            </span>
+            </Link>
           </div>
 
           <h1

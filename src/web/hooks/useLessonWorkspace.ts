@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type {
+  AzureBicepRunResult,
   DotnetRunResult,
   LessonDetail,
   ScenarioSubmitResult,
@@ -17,6 +18,9 @@ export interface LessonWorkspaceState {
   runningDotnet: boolean;
   dotnetResult: DotnetRunResult | null;
   dotnetError: string | null;
+  runningAzure: boolean;
+  azureResult: AzureBicepRunResult | null;
+  azureError: string | null;
   submittingScenario: boolean;
   scenarioResult: ScenarioSubmitResult | null;
   setActiveFile: (filePath: string) => void;
@@ -24,6 +28,7 @@ export interface LessonWorkspaceState {
   resetDrafts: () => Promise<void>;
   revealSolution: () => void;
   runDotnet: () => Promise<void>;
+  runAzure: () => Promise<void>;
   submitScenario: (answers: Record<string, string>) => Promise<void>;
 }
 
@@ -43,6 +48,9 @@ export function useLessonWorkspace(
   const [runningDotnet, setRunningDotnet] = useState(false);
   const [dotnetResult, setDotnetResult] = useState<DotnetRunResult | null>(null);
   const [dotnetError, setDotnetError] = useState<string | null>(null);
+  const [runningAzure, setRunningAzure] = useState(false);
+  const [azureResult, setAzureResult] = useState<AzureBicepRunResult | null>(null);
+  const [azureError, setAzureError] = useState<string | null>(null);
   const [submittingScenario, setSubmittingScenario] = useState(false);
   const [scenarioResult, setScenarioResult] = useState<ScenarioSubmitResult | null>(null);
 
@@ -57,6 +65,8 @@ export function useLessonWorkspace(
     setError(null);
     setDotnetResult(null);
     setDotnetError(null);
+    setAzureResult(null);
+    setAzureError(null);
     setScenarioResult(null);
     setDraftStatus('idle');
 
@@ -81,6 +91,7 @@ export function useLessonWorkspace(
         };
         const entry =
           detail.manifest.dotnet?.entryFile ??
+          detail.manifest.azureBicep?.entryFile ??
           Object.keys(mergedFiles)[0] ??
           '';
 
@@ -144,6 +155,8 @@ export function useLessonWorkspace(
     setFiles({ ...lesson.starterFiles });
     setDotnetResult(null);
     setDotnetError(null);
+    setAzureResult(null);
+    setAzureError(null);
     setDraftStatus('idle');
   }, [trackId, unitId, lessonId, lesson]);
 
@@ -189,6 +202,35 @@ export function useLessonWorkspace(
     }
   }, [trackId, unitId, lessonId, files, onOutcomeRecorded]);
 
+  const runAzure = useCallback(async () => {
+    if (!trackId || !unitId || !lessonId) return;
+    setRunningAzure(true);
+    setAzureError(null);
+
+    try {
+      const response = await fetch('/api/runner/azure', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trackId, unitId, lessonId, files }),
+      });
+      if (!response.ok) {
+        const body = (await response.json().catch(() => ({}))) as { error?: string };
+        throw new Error(body.error ?? `HTTP ${response.status}`);
+      }
+      const data = (await response.json()) as {
+        result: AzureBicepRunResult;
+        progress: LessonProgressRecord;
+      };
+      setAzureResult(data.result);
+      setLesson((prev) => (prev ? { ...prev, progress: data.progress } : prev));
+      await onOutcomeRecorded();
+    } catch (err) {
+      setAzureError(err instanceof Error ? err.message : 'Azure runner failed');
+    } finally {
+      setRunningAzure(false);
+    }
+  }, [trackId, unitId, lessonId, files, onOutcomeRecorded]);
+
   const submitScenario = useCallback(
     async (answers: Record<string, string>) => {
       if (!trackId || !unitId || !lessonId) return;
@@ -227,6 +269,9 @@ export function useLessonWorkspace(
     runningDotnet,
     dotnetResult,
     dotnetError,
+    runningAzure,
+    azureResult,
+    azureError,
     submittingScenario,
     scenarioResult,
     setActiveFile,
@@ -234,6 +279,7 @@ export function useLessonWorkspace(
     resetDrafts,
     revealSolution,
     runDotnet,
+    runAzure,
     submitScenario,
   };
 }

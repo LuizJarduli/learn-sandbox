@@ -1,0 +1,60 @@
+id: 02-bicep-parameters-modules
+unitId: 02-compute-messaging-observability
+trackId: azure
+kind: lesson
+exerciseKind: azure-bicep
+title:
+  en: "Bicep Parameters, Modules & Deployment Safety"
+  pt-br: "Parâmetros, Módulos Bicep & Segurança de Deploy"
+summary:
+  en: "Split environment parameters cleanly, enforce allowed SKUs, and avoid hardcoded secrets in Bicep."
+  pt-br: "Separe parâmetros por ambiente, restrinja SKUs permitidos e evite segredos fixos no Bicep."
+estimatedMinutes: 12
+docLinks:
+  - title:
+      en: "Bicep modules"
+      pt-br: "Módulos Bicep"
+    url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/modules
+  - title:
+      en: "Parameters in Bicep (@allowed, @secure)"
+      pt-br: "Parâmetros no Bicep (@allowed, @secure)"
+    url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/parameters
+hints:
+  - en: "Decorate environment choice with `@allowed(['dev', 'prod'])` and any secret/token parameter with `@secure()` so ARM never logs it."
+    pt-br: "Decore a escolha de ambiente com `@allowed(['dev', 'prod'])` e qualquer segredo com `@secure()` para o ARM nunca logar o valor."
+  - en: "Remove any hardcoded password literal and consume the `@secure()` parameter instead."
+    pt-br: "Remova a senha hardcoded e use o parâmetro decorado com `@secure()`."
+concepts:
+  - bicep-parameters
+  - bicep-secure-decorator
+  - bicep-modules
+azureBicep:
+  editableFiles:
+    - main.bicep
+    - modules/servicebus.bicep
+  entryFile: main.bicep
+  assertions:
+    - id: allowed-env
+      description:
+        en: "Constrain environment parameter with @allowed(['dev', 'prod'])"
+        pt-br: "Restringir parâmetro environment com @allowed(['dev', 'prod'])"
+      kind: must-match
+      pattern: "@allowed\\(\\[\\s*'dev'\\s*,\\s*'prod'\\s*\\]\\)"
+    - id: secure-param
+      description:
+        en: "Mark sensitive parameter with @secure()"
+        pt-br: "Marcar parâmetro sensível com @secure()"
+      kind: must-match
+      pattern: "@secure\\(\\)"
+    - id: no-hardcoded-secret
+      description:
+        en: "Remove hardcoded password literal 'SuperSecret123!'"
+        pt-br: "Remover senha fixa 'SuperSecret123!'"
+      kind: must-not-match
+      pattern: "SuperSecret123!"
+    - id: module-invocation
+      description:
+        en: "Compose messaging via Bicep module './modules/servicebus.bicep'"
+        pt-br: "Compor mensageria via módulo Bicep './modules/servicebus.bicep'"
+      kind: must-match
+      pattern: "module\\s+\\w+\\s+'\\./modules/servicebus\\.bicep'"

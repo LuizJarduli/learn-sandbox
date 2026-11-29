@@ -148,10 +148,10 @@ Learn Sandbox ships complete **Foundations -> Practitioner -> Architect** roadma
 **Delivery:** Offline Azure Bicep/config validator, **Checkpoint Exam** runner (`>=80%` pass bar mixing scenario questions + a live code/config fix), soft-gating Unit unlocks with **Test-Out** skip, daily **Spaced Review** queue fed by missed answers, and **2 fully playable `Azure` Units** (`AZ-900` Cloud & Security Foundations + `AZ-204`/`AZ-305` Compute, Messaging & Observability, each with Bicep Mini-Labs and Checkpoint Exams for both `.NET` and `Azure`).
 **Blocked by:** 02 - Split-Pane Workspace, Scenario Drills, Local .NET Runner & .NET Pilot Track (Units 01–02)
 **Acceptance criteria:**
-- [ ] Azure runner executes `az bicep build` when available (or degrades cleanly with structural/best-practice checks + setup banner when absent) and grades Bicep Mini-Labs deterministically.
-- [ ] Checkpoint Exams run for both `.NET` and `Azure` Units 01–02, enforce the `>=80%` threshold to unlock the next Unit, and support **Test Out** on locked Units.
-- [ ] Missed drill and Checkpoint Exam items automatically create/update **Spaced Review** entries surfaced in the Studio Home "Due for Review (N)" flow without any lives/hearts penalty.
-- [ ] `Azure` Track Units 01 and 02 (~12–14 steps including 2 Bicep/architecture Mini-Labs and Checkpoint Exams for all 4 playable Units) pass `pnpm run validate:courses`.
+- [x] Azure runner executes `az bicep build` when available (or degrades cleanly with structural/best-practice checks + setup banner when absent) and grades Bicep Mini-Labs deterministically.
+- [x] Checkpoint Exams run for both `.NET` and `Azure` Units 01–02, enforce the `>=80%` threshold to unlock the next Unit, and support **Test Out** on locked Units.
+- [x] Missed drill and Checkpoint Exam items automatically create/update **Spaced Review** entries surfaced in the Studio Home "Due for Review (N)" flow without any lives/hearts penalty.
+- [x] `Azure` Track Units 01 and 02 (~12–14 steps including 2 Bicep/architecture Mini-Labs and Checkpoint Exams for all 4 playable Units) pass `pnpm run validate:courses`.
 **Skills & tools:** `react-best-practices`, `react-composition-patterns`, `tdd`, `impeccable`, `agent-browser`, `.agents/rules/code-elegance.md`, `.agents/rules/ui-and-design-system.md`, `.agents/rules/security-and-owasp.md`
 **Gate:** `pnpm test && pnpm run validate:courses && pnpm run build` passing, plus `impeccable detect --json` returning `[]` and `agent-browser` desktop + mobile UX/UI verification passing.
 **Isolation & security:** Zero cloud credentials or live Azure CLI mutations (`az bicep build` runs strictly offline on temp files); Vitest covers both present and absent `az bicep` executable states via a local fake CLI seam.

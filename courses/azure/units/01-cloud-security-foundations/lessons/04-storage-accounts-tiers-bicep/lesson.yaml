@@ -1,0 +1,59 @@
+id: 04-storage-accounts-tiers-bicep
+unitId: 01-cloud-security-foundations
+trackId: azure
+kind: lesson
+exerciseKind: azure-bicep
+title:
+  en: "Storage Accounts, Redundancy & Bicep Basics"
+  pt-br: "Storage Accounts, Redundância & Bicep Básico"
+summary:
+  en: "Harden an Azure Storage Account in Bicep with TLS 1.2, disabled public blob access, and LRS/ZRS selection."
+  pt-br: "Proteja uma Storage Account em Bicep com TLS 1.2, acesso público desabilitado e escolha LRS/ZRS."
+estimatedMinutes: 12
+docLinks:
+  - title:
+      en: "Azure Storage redundancy (LRS, ZRS, GRS)"
+      pt-br: "Redundância do Azure Storage (LRS, ZRS, GRS)"
+    url: https://learn.microsoft.com/en-us/azure/storage/common/storage-redundancy
+  - title:
+      en: "Bicep overview"
+      pt-br: "Visão geral do Bicep"
+    url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview
+hints:
+  - en: "Set `sku: { name: 'Standard_ZRS' }` for zone-redundant availability across 3 AZs in one region."
+    pt-br: "Defina `sku: { name: 'Standard_ZRS' }` para redundância entre 3 Zonas de Disponibilidade na mesma região."
+  - en: "Inside `properties`, configure `minimumTlsVersion: 'TLS1_2'`, `supportsHttpsTrafficOnly: true`, and `allowBlobPublicAccess: false`."
+    pt-br: "Em `properties`, configure `minimumTlsVersion: 'TLS1_2'`, `supportsHttpsTrafficOnly: true` e `allowBlobPublicAccess: false`."
+concepts:
+  - storage-redundancy
+  - bicep-basics
+  - storage-tls-hardening
+azureBicep:
+  editableFiles:
+    - main.bicep
+  entryFile: main.bicep
+  assertions:
+    - id: zrs-sku
+      description:
+        en: "Use zone-redundant SKU Standard_ZRS"
+        pt-br: "Usar SKU com redundância de zona Standard_ZRS"
+      kind: must-match
+      pattern: "name:\\s*'Standard_ZRS'"
+    - id: tls-1-2
+      description:
+        en: "Enforce minimumTlsVersion: 'TLS1_2'"
+        pt-br: "Exigir minimumTlsVersion: 'TLS1_2'"
+      kind: must-match
+      pattern: "minimumTlsVersion:\\s*'TLS1_2'"
+    - id: https-only
+      description:
+        en: "Enable supportsHttpsTrafficOnly: true"
+        pt-br: "Habilitar supportsHttpsTrafficOnly: true"
+      kind: must-match
+      pattern: "supportsHttpsTrafficOnly:\\s*true"
+    - id: deny-public-blob
+      description:
+        en: "Disable anonymous blob access (allowBlobPublicAccess: false)"
+        pt-br: "Desabilitar acesso público a blobs (allowBlobPublicAccess: false)"
+      kind: must-match
+      pattern: "allowBlobPublicAccess:\\s*false"

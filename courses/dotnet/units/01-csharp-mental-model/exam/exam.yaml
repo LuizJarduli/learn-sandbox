@@ -1,0 +1,88 @@
+id: 06-checkpoint-csharp-mental-model
+trackId: dotnet
+unitId: 01-csharp-mental-model
+passThreshold: 80
+estimatedMinutes: 12
+title:
+  en: "Checkpoint Exam: C# & .NET Mental Model"
+  pt-br: "Checkpoint Exam: Modelo Mental de C# & .NET"
+summary:
+  en: "Prove mastery of C# value/reference types, records, pattern matching, and LINQ (>=80% to unlock Unit 02)."
+  pt-br: "Comprove domínio de value/reference types, records, pattern matching e LINQ (>=80% para liberar a Unit 02)."
+questions:
+  - id: exam-dotnet-u1-q1
+    prompt:
+      en: "Why does `record` equality (`a == b`) behave differently from `class` equality (`a == b`) in C#?"
+      pt-br: "Por que a igualdade de `record` (`a == b`) funciona diferente da igualdade de `class` (`a == b`) em C#?"
+    options:
+      - id: value-equality
+        label:
+          en: "Records synthesize value-based `Equals` and `==` across properties, while classes default to reference identity"
+          pt-br: "Records sintetizam `Equals` e `==` por valor das propriedades, enquanto classes usam identidade de referência por padrão"
+      - id: always-heap-copy
+        label:
+          en: "Records are always allocated on the stack"
+          pt-br: "Records são sempre alocados na stack"
+      - id: disables-gc
+        label:
+          en: "Records bypass the CLR garbage collector"
+          pt-br: "Records ignoram o garbage collector da CLR"
+    correctOptionId: value-equality
+    explanation:
+      en: "Value equality makes `record` ideal for DTOs, domain events, and test assertions without writing custom `Equals` overrides."
+      pt-br: "Igualdade por valor torna `record` ideal para DTOs, eventos e asserções em testes sem sobrescrever `Equals` manualmente."
+    conceptTag: records
+  - id: exam-dotnet-u1-q2
+    prompt:
+      en: "Which pitfall occurs when you call `.Count()` and then `foreach` on a raw `IEnumerable<T>` backed by a database/generator?"
+      pt-br: "Qual problema ocorre ao chamar `.Count()` e depois `foreach` em um `IEnumerable<T>` lazy conectado a um gerador ou banco?"
+    options:
+      - id: double-enumeration
+        label:
+          en: "Multiple enumeration—the query/generator executes twice unless materialized once with `.ToList()`"
+          pt-br: "Múltipla enumeração — a consulta/gerador executa duas vezes se não for materializada com `.ToList()`"
+      - id: compile-error
+        label:
+          en: "C# refuses to compile two calls on an `IEnumerable<T>`"
+          pt-br: "C# recusa compilar duas chamadas em um `IEnumerable<T>`"
+      - id: clears-memory
+        label:
+          en: "The first `.Count()` permanently deletes the backing list"
+          pt-br: "O primeiro `.Count()` apaga a lista original"
+    correctOptionId: double-enumeration
+    explanation:
+      en: "Deferred LINQ queries re-evaluate on every enumeration; materialize once with `.ToList()` or `.ToArray()` when reading multiple times."
+      pt-br: "Queries LINQ adiadas reexecutam a cada enumeração; materialize uma vez com `.ToList()` quando precisar ler mais de uma vez."
+    conceptTag: linq-deferred-execution
+  - id: exam-dotnet-u1-q3
+    prompt:
+      en: "In `.NET`, why can passing a mutable `struct` into a helper method cause silent data loss?"
+      pt-br: "No `.NET`, por que passar um `struct` mutável para um método auxiliar pode causar perda silenciosa de alterações?"
+    options:
+      - id: copy-by-value
+        label:
+          en: "Structs are value types copied on assignment/parameter passing, so mutating the parameter only changes the local copy"
+          pt-br: "Structs são value types copiados por valor; mutar o parâmetro altera apenas a cópia local"
+      - id: async-lock
+        label:
+          en: "Structs are automatically frozen by JSON serialization"
+          pt-br: "Structs são congelados automaticamente pela serialização JSON"
+      - id: gc-collect
+        label:
+          en: "The GC discards structs after 1 method call"
+          pt-br: "O GC descarta structs após 1 chamada"
+    correctOptionId: copy-by-value
+    explanation:
+      en: "Prefer `readonly record struct` and return new values rather than mutating structs in place."
+      pt-br: "Prefira `readonly record struct` e retorne novos valores em vez de tentar mutar structs in place."
+    conceptTag: value-vs-reference-types
+liveChallenge:
+  kind: dotnet-code
+  prompt:
+    en: "Fix `InvoiceSummary.Build`: prevent null `CustomerName` crashes, avoid double enumeration of `lines`, and compute tiered discounts with pattern matching."
+    pt-br: "Corrija `InvoiceSummary.Build`: evite crash com `CustomerName` nulo, evite dupla enumeração de `lines` e calcule descontos por tier via pattern matching."
+  dotnet:
+    useAspNetCore: false
+    editableFiles:
+      - InvoiceSummary.cs
+    entryFile: InvoiceSummary.cs

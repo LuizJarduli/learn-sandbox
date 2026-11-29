@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { HighlightStyle, StreamLanguage, syntaxHighlighting } from '@codemirror/language';
-import { csharp } from '@codemirror/legacy-modes/mode/clike';
+import { csharp, kotlin } from '@codemirror/legacy-modes/mode/clike';
 import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView, keymap, lineNumbers } from '@codemirror/view';
 import { tags } from '@lezer/highlight';
@@ -10,6 +10,7 @@ import type { ThemeMode } from '../../shared/progress-schema.js';
 interface DarculaCodeEditorProps {
   value: string;
   theme: ThemeMode;
+  language?: 'csharp' | 'bicep';
   ariaLabel: string;
   onChange: (nextValue: string) => void;
 }
@@ -78,6 +79,7 @@ function buildEditorTheme(mode: ThemeMode) {
 export function DarculaCodeEditor({
   value,
   theme,
+  language = 'csharp',
   ariaLabel,
   onChange,
 }: DarculaCodeEditorProps) {
@@ -102,7 +104,7 @@ export function DarculaCodeEditor({
         lineNumbers(),
         history(),
         keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
-        StreamLanguage.define(csharp),
+        StreamLanguage.define(language === 'bicep' ? kotlin : csharp),
         EditorView.contentAttributes.of({ 'aria-label': ariaLabel }),
         themeCompartmentRef.current.of(themeExt),
         EditorView.updateListener.of((update) => {
@@ -120,7 +122,7 @@ export function DarculaCodeEditor({
       view.destroy();
       viewRef.current = null;
     };
-  }, [ariaLabel]);
+  }, [ariaLabel, language]);
 
   useEffect(() => {
     const view = viewRef.current;

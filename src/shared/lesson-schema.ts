@@ -33,6 +33,21 @@ export const DotnetExerciseConfigSchema = z.object({
 });
 export type DotnetExerciseConfig = z.infer<typeof DotnetExerciseConfigSchema>;
 
+export const AzureBicepAssertionSchema = z.object({
+  id: z.string().min(1),
+  description: LocalizedTextSchema,
+  kind: z.enum(['must-match', 'must-not-match']),
+  pattern: z.string().min(1),
+});
+export type AzureBicepAssertion = z.infer<typeof AzureBicepAssertionSchema>;
+
+export const AzureBicepExerciseConfigSchema = z.object({
+  editableFiles: z.array(z.string().min(1)).min(1),
+  entryFile: z.string().min(1),
+  assertions: z.array(AzureBicepAssertionSchema).min(1),
+});
+export type AzureBicepExerciseConfig = z.infer<typeof AzureBicepExerciseConfigSchema>;
+
 export const LessonManifestSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   unitId: z.string().regex(/^[a-z0-9-]+$/),
@@ -47,6 +62,7 @@ export const LessonManifestSchema = z.object({
   concepts: z.array(z.string().min(1)).default([]),
   sourceIds: z.array(z.string().min(1)).default([]),
   dotnet: DotnetExerciseConfigSchema.optional(),
+  azureBicep: AzureBicepExerciseConfigSchema.optional(),
   scenario: z
     .object({
       questions: z.array(ScenarioQuestionSchema).min(1),
@@ -146,3 +162,28 @@ export const ScenarioSubmitResultSchema = z.object({
   results: z.array(ScenarioQuestionResultSchema),
 });
 export type ScenarioSubmitResult = z.infer<typeof ScenarioSubmitResultSchema>;
+
+export const AzureBicepRunRequestSchema = z.object({
+  trackId: z.string().regex(/^[a-z0-9-]+$/),
+  unitId: z.string().regex(/^[a-z0-9-]+$/),
+  lessonId: z.string().regex(/^[a-z0-9-]+$/),
+  files: z.record(z.string().min(1), z.string()),
+});
+export type AzureBicepRunRequest = z.infer<typeof AzureBicepRunRequestSchema>;
+
+export const AzureBicepAssertionResultSchema = z.object({
+  id: z.string(),
+  description: LocalizedTextSchema,
+  passed: z.boolean(),
+});
+
+export const AzureBicepRunResultSchema = z.object({
+  passed: z.boolean(),
+  bicepCliAvailable: z.boolean(),
+  bicepCompiled: z.boolean().nullable(),
+  bicepDiagnostics: z.array(z.string()),
+  durationMs: z.number().nonnegative(),
+  assertionResults: z.array(AzureBicepAssertionResultSchema),
+  setupHint: z.string().nullable(),
+});
+export type AzureBicepRunResult = z.infer<typeof AzureBicepRunResultSchema>;

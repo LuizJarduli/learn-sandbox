@@ -121,6 +121,7 @@ export function StudioHomePage({ studio }: StudioHomePageProps) {
             track={studio.activeTrack}
             locale={locale}
             completedLessonKeys={studio.progress.completedLessonKeys}
+            unlockedUnitKeys={studio.progress.unlockedUnitKeys}
             messages={messages}
           />
           <div className="lg:sticky lg:top-16 lg:self-start">

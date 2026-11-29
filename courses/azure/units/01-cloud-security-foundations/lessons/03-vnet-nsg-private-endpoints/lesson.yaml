@@ -1,0 +1,98 @@
+id: 03-vnet-nsg-private-endpoints
+unitId: 01-cloud-security-foundations
+trackId: azure
+kind: lesson
+exerciseKind: scenario
+title:
+  en: "VNet, Subnets, NSG & Private Endpoints"
+  pt-br: "VNet, Subnets, NSG & Private Endpoints"
+summary:
+  en: "Design segmented subnets, NSG rules, and Private Endpoints to keep PaaS traffic off the public internet."
+  pt-br: "Projete subnets segmentadas, regras de NSG e Private Endpoints para manter tráfego PaaS fora da internet pública."
+estimatedMinutes: 10
+docLinks:
+  - title:
+      en: "What is a private endpoint?"
+      pt-br: "O que é um Private Endpoint?"
+    url: https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview
+  - title:
+      en: "Network security groups overview"
+      pt-br: "Visão geral de Network Security Groups"
+    url: https://learn.microsoft.com/en-us/azure/virtual-network/network-security-groups-overview
+hints:
+  - en: "A Private Endpoint injects a private NIC (private IP inside your VNet subnet) for a PaaS service like Azure SQL or Storage, plus needs Private DNS (`privatelink.*`)."
+    pt-br: "Um Private Endpoint injeta uma NIC privada (IP privado na sua subnet) para um PaaS como Azure SQL ou Storage, exigindo Private DNS (`privatelink.*`)."
+  - en: "NSG rules are evaluated by `Priority` number (lowest number wins, e.g. `100` beats `200`)."
+    pt-br: "Regras de NSG são avaliadas por `Priority` (menor número vence primeiro, ex: `100` vence `200`)."
+concepts:
+  - vnet-subnets
+  - nsg-priority
+  - private-endpoint-dns
+scenario:
+  questions:
+    - id: q1-private-endpoint
+      prompt:
+        en: "Your compliance policy forbids Azure SQL Database and Storage Accounts from accepting public internet traffic. How should a Container App inside your VNet reach them privately?"
+        pt-br: "Sua política de compliance proíbe que Azure SQL Database e Storage Accounts aceitem tráfego da internet pública. Como um Container App na sua VNet deve acessá-los?"
+      options:
+        - id: private-endpoint-dns
+          label:
+            en: "Disable public network access on SQL/Storage and attach Private Endpoints inside the VNet paired with Private DNS Zones (`privatelink.*`)"
+            pt-br: "Desabilitar acesso público no SQL/Storage e anexar Private Endpoints na VNet com Private DNS Zones (`privatelink.*`)"
+        - id: open-nsg
+          label:
+            en: "Allow `0.0.0.0/0` in an NSG on port 1433"
+            pt-br: "Liberar `0.0.0.0/0` no NSG na porta 1433"
+        - id: public-ip
+          label:
+            en: "Assign a static Public IP to Azure SQL"
+            pt-br: "Atribuir um IP público estático ao Azure SQL"
+      correctOptionId: private-endpoint-dns
+      explanation:
+        en: "Private Endpoints bring PaaS endpoints into your VNet with a private IP, and Private DNS (`privatelink.database.windows.net`, `privatelink.blob.core.windows.net`) resolves the hostname to that private IP."
+        pt-br: "Private Endpoints trazem o serviço PaaS para dentro da VNet com IP privado, e o Private DNS resolve o hostname para esse IP privado."
+      conceptTag: private-endpoint-dns
+    - id: q2-nsg-priority
+      prompt:
+        en: "An NSG on the `app-subnet` has rule `100: Deny TCP 443 from Any` and rule `200: Allow TCP 443 from VirtualNetwork`. What happens to HTTPS traffic from another subnet?"
+        pt-br: "Um NSG na `app-subnet` tem regra `100: Deny TCP 443 from Any` e regra `200: Allow TCP 443 from VirtualNetwork`. O que acontece com o tráfego HTTPS de outra subnet?"
+      options:
+        - id: denied-by-100
+          label:
+            en: "Traffic is denied because NSGs stop evaluating at the lowest-priority matching rule (100)"
+            pt-br: "O tráfego é bloqueado porque o NSG para na primeira regra compatível de menor número de prioridade (100)"
+        - id: allowed-by-200
+          label:
+            en: "Traffic is allowed because `Allow` always overrides `Deny`"
+            pt-br: "É permitido porque `Allow` sempre vence `Deny`"
+        - id: round-robin
+          label:
+            en: "Rules are averaged"
+            pt-br: "As regras são combinadas"
+      correctOptionId: denied-by-100
+      explanation:
+        en: "NSGs process rules in ascending priority order (`100` before `200`) and terminate evaluation on the first match."
+        pt-br: "NSGs avaliam regras em ordem crescente de prioridade (`100` antes de `200`) e encerram na primeira correspondência."
+      conceptTag: nsg-priority
+    - id: q3-subnet-segmentation
+      prompt:
+        en: "Why should you reserve dedicated subnets (with room in their CIDR mask, e.g. `/27` or `/23`) for Container Apps Environments or Private Endpoints instead of placing everything into one `/28`?"
+        pt-br: "Por que reservar subnets dedicadas (com folga no CIDR, ex: `/27` ou `/23`) para Container Apps Environments ou Private Endpoints em vez de colocar tudo em uma `/28`?"
+      options:
+        - id: delegation-and-ips
+          label:
+            en: "Azure reserves 5 IPs per subnet, some services require exclusive subnet delegation, and resizing an occupied subnet later causes downtime"
+            pt-br: "O Azure reserva 5 IPs por subnet, certos serviços exigem subnet delegation exclusiva e redimensionar uma subnet ocupada exige recriação"
+        - id: faster-cpu
+          label:
+            en: "Larger subnets double VM CPU clock speed"
+            pt-br: "Subnets maiores dobram o clock da CPU"
+        - id: free-egress
+          label:
+            en: "Subnets larger than `/24` waive Azure egress fees"
+            pt-br: "Subnets maiores que `/24` isentam custos de saída"
+      correctOptionId: delegation-and-ips
+      explanation:
+        en: "Azure reserves 5 IPs in every subnet, delegated services (like Container Apps or App Service VNet integration) cannot share a subnet with other resources, and overlapping/tiny CIDRs block growth."
+        pt-br: "O Azure reserva 5 IPs em cada subnet, serviços delegados exigem exclusividade na subnet e CIDRs pequenos travam expansão futura."
+      conceptTag: vnet-subnets

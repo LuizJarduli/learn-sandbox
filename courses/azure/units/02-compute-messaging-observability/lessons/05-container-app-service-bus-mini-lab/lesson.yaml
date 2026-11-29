@@ -1,0 +1,66 @@
+id: 05-container-app-service-bus-mini-lab
+unitId: 02-compute-messaging-observability
+trackId: azure
+kind: mini-lab
+exerciseKind: azure-bicep
+title:
+  en: "Mini-Lab: Container App + Service Bus + App Insights in Bicep"
+  pt-br: "Mini-Lab: Container App + Service Bus + App Insights em Bicep"
+summary:
+  en: "Compose a Bicep workload connecting Container Apps to Service Bus via Managed Identity and App Insights."
+  pt-br: "Componha um workload Bicep conectando Container Apps ao Service Bus com Managed Identity e App Insights."
+estimatedMinutes: 15
+docLinks:
+  - title:
+      en: "Create an Azure Container App with Bicep"
+      pt-br: "Criar um Azure Container App com Bicep"
+    url: https://learn.microsoft.com/en-us/azure/container-apps/bicep-overview
+  - title:
+      en: "Workspace-based Application Insights with Bicep"
+      pt-br: "Application Insights Workspace-based com Bicep"
+    url: https://learn.microsoft.com/en-us/azure/azure-monitor/app/create-workspace-resource
+hints:
+  - en: "Attach `identity: { type: 'SystemAssigned' }` on the Container App and grant `Azure Service Bus Data Sender` (`69a216fc-b8fb-44d8-bc22-1f3c2cd27a39`) instead of passing a Service Bus connection string."
+    pt-br: "Ative `identity: { type: 'SystemAssigned' }` no Container App e atribua `Azure Service Bus Data Sender` (`69a216fc-b8fb-44d8-bc22-1f3c2cd27a39`) sem connection string."
+  - en: "Wire `APPLICATIONINSIGHTS_CONNECTION_STRING` using `appInsights.properties.ConnectionString` and link `appInsights` to `WorkspaceResourceId: logAnalytics.id`."
+    pt-br: "Passe `APPLICATIONINSIGHTS_CONNECTION_STRING` usando `appInsights.properties.ConnectionString` e vincule `WorkspaceResourceId: logAnalytics.id`."
+concepts:
+  - container-apps-vs-aks
+  - service-bus
+  - managed-identity
+  - opentelemetry-correlation
+azureBicep:
+  editableFiles:
+    - main.bicep
+  entryFile: main.bicep
+  assertions:
+    - id: workspace-backed-ai
+      description:
+        en: "Link Application Insights to Log Analytics via WorkspaceResourceId"
+        pt-br: "Vincular Application Insights ao Log Analytics via WorkspaceResourceId"
+      kind: must-match
+      pattern: "WorkspaceResourceId:\\s*logAnalytics\\.id"
+    - id: container-app-mi
+      description:
+        en: "Enable SystemAssigned Managed Identity on the Container App"
+        pt-br: "Habilitar Managed Identity SystemAssigned no Container App"
+      kind: must-match
+      pattern: "type:\\s*'SystemAssigned'"
+    - id: servicebus-fqdn-env
+      description:
+        en: "Inject Service Bus FQDN (`SERVICEBUS_FQDN`) instead of a static SAS connection string"
+        pt-br: "Injetar FQDN do Service Bus (`SERVICEBUS_FQDN`) em vez de connection string SAS"
+      kind: must-match
+      pattern: "name:\\s*'SERVICEBUS_FQDN'"
+    - id: no-shared-access-key
+      description:
+        en: "Must NOT embed SharedAccessKey in Container App env vars"
+        pt-br: "NÃO deve embutir SharedAccessKey nas env vars do Container App"
+      kind: must-not-match
+      pattern: "SharedAccessKey="
+    - id: sb-sender-rbac
+      description:
+        en: "Assign Azure Service Bus Data Sender (69a216fc-b8fb-44d8-bc22-1f3c2cd27a39) scoped to Service Bus"
+        pt-br: "Atribuir Azure Service Bus Data Sender (69a216fc-b8fb-44d8-bc22-1f3c2cd27a39) no Service Bus"
+      kind: must-match
+      pattern: "69a216fc-b8fb-44d8-bc22-1f3c2cd27a39"

@@ -1,0 +1,98 @@
+id: 01-resource-hierarchy-scopes
+unitId: 01-cloud-security-foundations
+trackId: azure
+kind: lesson
+exerciseKind: scenario
+title:
+  en: "Management Groups, Subscriptions & Resource Groups"
+  pt-br: "Management Groups, Subscriptions & Resource Groups"
+summary:
+  en: "Place Azure Policy, locks, and RBAC scopes at the right boundary without blast-radius surprises."
+  pt-br: "Posicione Azure Policy, locks e escopos RBAC na fronteira certa sem ampliar o raio de impacto."
+estimatedMinutes: 8
+docLinks:
+  - title:
+      en: "Organize your Azure resources"
+      pt-br: "Organize seus recursos do Azure"
+    url: https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/azure-setup-guide/organize-resources
+  - title:
+      en: "Lock your resources to protect your infrastructure"
+      pt-br: "Proteja sua infraestrutura com Resource Locks"
+    url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/lock-resources
+hints:
+  - en: "RBAC and Azure Policy inherit downward: Management Group -> Subscription -> Resource Group -> Resource."
+    pt-br: "RBAC e Azure Policy herdam de cima para baixo: Management Group -> Subscription -> Resource Group -> Resource."
+  - en: "Resource Groups hold lifecycle-coupled resources (deployed and deleted together), not necessarily every service in a company."
+    pt-br: "Resource Groups agrupam recursos com o mesmo ciclo de vida (criados e removidos juntos)."
+concepts:
+  - azure-resource-hierarchy
+  - resource-locks
+  - azure-policy-scope
+scenario:
+  questions:
+    - id: q1-policy-scope
+      prompt:
+        en: "You want every production AND non-production subscription across your engineering org to enforce `Allowed locations` and deny public Storage blobs automatically. Where should you assign the Azure Policy?"
+        pt-br: "Você quer que todas as subscriptions de produção e homologação da empresa bloqueiem blobs públicos e restrinjam regiões automaticamente. Onde atribuir a Azure Policy?"
+      options:
+        - id: resource-group
+          label:
+            en: "Individually on each Resource Group after creation"
+            pt-br: "Individualmente em cada Resource Group após a criação"
+        - id: management-group
+          label:
+            en: "On the parent Management Group so every child Subscription inherits it"
+            pt-br: "No Management Group pai para que todas as Subscriptions filhas herdem automaticamente"
+        - id: storage-account
+          label:
+            en: "Inside each Storage Account's firewall tab"
+            pt-br: "Na aba de firewall de cada Storage Account"
+      correctOptionId: management-group
+      explanation:
+        en: "Management Groups sit above Subscriptions and propagate Azure Policy and RBAC down the entire hierarchy automatically."
+        pt-br: "Management Groups ficam acima das Subscriptions e propagam Azure Policy e RBAC por toda a hierarquia."
+      conceptTag: azure-policy-scope
+    - id: q2-read-only-lock
+      prompt:
+        en: "An operator places a `ReadOnly` lock on a Production Resource Group containing a Storage Account and an App Service. What unexpected side effect happens next?"
+        pt-br: "Um operador coloca um lock `ReadOnly` em um Resource Group de produção contendo uma Storage Account e um App Service. Qual efeito colateral inesperado ocorre?"
+      options:
+        - id: blocks-writes-and-keys
+          label:
+            en: "Control-plane POST/PUT operations fail—including listing Storage keys, updating app settings, or scaling App Service"
+            pt-br: "Operações POST/PUT no control plane falham — incluindo listar chaves do Storage, atualizar app settings ou escalar o App Service"
+        - id: only-blocks-delete
+          label:
+            en: "It only prevents deleting the Resource Group itself"
+            pt-br: "Ele impede apenas deletar o Resource Group"
+        - id: deletes-blobs
+          label:
+            en: "It deletes existing blobs inside the Storage Account"
+            pt-br: "Ele apaga os blobs existentes dentro da Storage Account"
+      correctOptionId: blocks-writes-and-keys
+      explanation:
+        en: "`ReadOnly` blocks all control-plane modifications AND certain POST actions like `listKeys`. Use `CanNotDelete` when services still need scaling or configuration updates."
+        pt-br: "`ReadOnly` bloqueia modificações no control plane e ações POST como `listKeys`. Use `CanNotDelete` quando o serviço ainda precisa escalar ou atualizar configuração."
+      conceptTag: resource-locks
+    - id: q3-rg-lifecycle
+      prompt:
+        en: "Which grouping rule best decides whether two Azure resources belong in the same Resource Group?"
+        pt-br: "Qual regra decide melhor se dois recursos Azure pertencem ao mesmo Resource Group?"
+      options:
+        - id: same-lifecycle
+          label:
+            en: "They share the same deployment and retirement lifecycle (e.g., an API and its dedicated Key Vault/App Insights)"
+            pt-br: "Eles compartilham o mesmo ciclo de vida de deploy e remoção (ex: uma API e seu App Insights dedicado)"
+        - id: same-sku
+          label:
+            en: "They use the same pricing tier"
+            pt-br: "Eles usam o mesmo tier de preço"
+        - id: same-team-city
+          label:
+            en: "They were created by developers in the same office"
+            pt-br: "Foram criados por devs do mesmo escritório"
+      correctOptionId: same-lifecycle
+      explanation:
+        en: "Deleting a Resource Group deletes everything inside it, so lifecycle coupling (not resource type or pricing tier) defines the boundary."
+        pt-br: "Excluir um Resource Group apaga tudo dentro dele; logo, acoplamento de ciclo de vida define a fronteira."
+      conceptTag: azure-resource-hierarchy

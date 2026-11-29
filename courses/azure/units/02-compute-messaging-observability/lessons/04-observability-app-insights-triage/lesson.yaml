@@ -1,0 +1,104 @@
+id: 04-observability-app-insights-triage
+unitId: 02-compute-messaging-observability
+trackId: azure
+kind: lesson
+exerciseKind: scenario
+title:
+  en: "Application Insights, OpenTelemetry & Incident Triage"
+  pt-br: "Application Insights, OpenTelemetry & Triagem de Incidentes"
+summary:
+  en: "Correlate distributed dependency failures, KQL error spikes, and sampling trade-offs."
+  pt-br: "Correlacione falhas de dependência distribuída, picos de erro em KQL e trade-offs de sampling."
+estimatedMinutes: 10
+docLinks:
+  - title:
+      en: "OpenTelemetry in Azure Monitor Application Insights"
+      pt-br: "OpenTelemetry no Azure Monitor Application Insights"
+    url: https://learn.microsoft.com/en-us/azure/azure-monitor/app/opentelemetry-overview
+  - title:
+      en: "Telemetry sampling in Azure Monitor"
+      pt-br: "Sampling de telemetria no Azure Monitor"
+    url: https://learn.microsoft.com/en-us/azure/azure-monitor/app/sampling-classic-api
+hints:
+  - en: "Trace distributed bottlenecks across API -> Service Bus -> Worker using `operation_Id` across `requests`, `dependencies`, and `exceptions` tables in KQL."
+    pt-br: "Rastreie gargalos distribuídos entre API -> Service Bus -> Worker usando `operation_Id` nas tabelas `requests`, `dependencies` e `exceptions` em KQL."
+  - en: "In `Azure.Monitor.OpenTelemetry`, keep workspace-based Application Insights backed by Log Analytics and tune sampling carefully so critical errors aren't dropped blindly."
+    pt-br: "Com `Azure.Monitor.OpenTelemetry`, use Application Insights workspace-based no Log Analytics e ajuste sampling sem descartar erros críticos."
+concepts:
+  - opentelemetry-correlation
+  - kql-incident-triage
+  - telemetry-sampling
+scenario:
+  questions:
+    - id: q1-kql-correlation
+      prompt:
+        en: "P99 latency on `POST /orders` spiked from 120ms to 4.2s, with HTTP 500s appearing in `requests`. Which KQL join lets you pinpoint whether SQL, Service Bus, or an external payment API caused the failure for a slow trace?"
+        pt-br: "A latência P99 de `POST /orders` subiu de 120ms para 4.2s com erros 500 em `requests`. Qual coluna em KQL permite correlacionar se a falha veio do SQL, Service Bus ou API externa?"
+      codeSnippet: |
+        requests
+        | where resultCode == "500" and timestamp > ago(30m)
+        | join kind=inner dependencies on operation_Id
+        | where success == false
+      codeLanguage: kql
+      options:
+        - id: operation-id
+          label:
+            en: "Correlate `requests`, `dependencies`, and `exceptions` by `operation_Id` (W3C `traceparent`)"
+            pt-br: "Correlacionar `requests`, `dependencies` e `exceptions` por `operation_Id` (W3C `traceparent`)"
+        - id: client-ip
+          label:
+            en: "Group by `client_IP` only"
+            pt-br: "Agrupar apenas por `client_IP`"
+        - id: sdk-version
+          label:
+            en: "Join by `sdkVersion`"
+            pt-br: "Fazer join por `sdkVersion`"
+      correctOptionId: operation-id
+      explanation:
+        en: "OpenTelemetry propagates W3C `traceparent` headers automatically across HTTP and Service Bus, populating a shared `operation_Id` across all Application Insights tables."
+        pt-br: "O OpenTelemetry propaga o header W3C `traceparent` entre HTTP e Service Bus, preenchendo o mesmo `operation_Id` em todas as tabelas."
+      conceptTag: opentelemetry-correlation
+    - id: q2-sampling-tradeoff
+      prompt:
+        en: "A high-volume service logs 20 GB/day of Application Insights telemetry and burns budget. If you enable 10% fixed-rate head sampling without thought, what caveat must your team account for?"
+        pt-br: "Um serviço gera 20 GB/dia no Application Insights. Ao habilitar sampling fixo de 10%, qual cuidado o time deve ter?"
+      options:
+        - id: rare-errors-sampled
+          label:
+            en: "Exact raw request counts and rare 0.1% edge-case failure traces can be sampled out unless metrics are computed pre-sampling or tail/exception rules preserve errors"
+            pt-br: "Contagens exatas e falhas raras de 0.1% podem ser descartadas, exigindo métricas pré-sampling ou exceções preservadas"
+        - id: stops-app
+          label:
+            en: "Sampling pauses HTTP request processing 90% of the time"
+            pt-br: "Sampling pausa o servidor HTTP em 90% das requisições"
+        - id: deletes-storage
+          label:
+            en: "Sampling deletes Azure Storage containers"
+            pt-br: "Sampling apaga containers do Azure Storage"
+      correctOptionId: rare-errors-sampled
+      explanation:
+        en: "Head sampling drops whole traces before knowing if an error occurred; always pair sampling with pre-aggregated metrics or error-preserving rules and inspect `itemCount` in KQL."
+        pt-br: "Head sampling descarta traces antes de saber se houve falha; combine com métricas pré-agregadas e considere `itemCount` nas queries KQL."
+      conceptTag: telemetry-sampling
+    - id: q3-otel-sdk
+      prompt:
+        en: "For a new `.NET 10` service deploying to Azure Container Apps, which telemetry package line is Microsoft's recommended path going forward?"
+        pt-br: "Para um novo serviço `.NET 10` em Azure Container Apps, qual linha de telemetria é recomendada pela Microsoft?"
+      options:
+        - id: otel-distro
+          label:
+            en: "`Azure.Monitor.OpenTelemetry.AspNetCore` backed by a Workspace-based Application Insights + Log Analytics workspace"
+            pt-br: "`Azure.Monitor.OpenTelemetry.AspNetCore` conectado a Application Insights Workspace-based + Log Analytics"
+        - id: classic-ai-only
+          label:
+            en: "Classic (deprecated) non-workspace Application Insights resource with `Console.WriteLine` only"
+            pt-br: "Application Insights clássico (depreciado) sem workspace e apenas `Console.WriteLine`"
+        - id: local-txt
+          label:
+            en: "Writing plain `.txt` files inside the container's `/tmp` folder"
+            pt-br: "Gravar arquivos `.txt` dentro de `/tmp` no container"
+      correctOptionId: otel-distro
+      explanation:
+        en: "Classic Application Insights is retired; use OpenTelemetry (`Azure.Monitor.OpenTelemetry.AspNetCore`) targeting a Workspace-based Application Insights resource."
+        pt-br: "O Application Insights clássico foi descontinuado; use OpenTelemetry apontando para um Application Insights Workspace-based."
+      conceptTag: kql-incident-triage

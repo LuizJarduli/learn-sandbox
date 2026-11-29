@@ -1,0 +1,98 @@
+id: 02-entra-rbac-managed-identity
+unitId: 01-cloud-security-foundations
+trackId: azure
+kind: lesson
+exerciseKind: scenario
+title:
+  en: "Entra ID, RBAC & Managed Identity"
+  pt-br: "Entra ID, RBAC & Managed Identity"
+summary:
+  en: "Eliminate connection strings and SAS secrets using System-Assigned and User-Assigned Managed Identity."
+  pt-br: "Elimine connection strings e segredos SAS usando System-Assigned e User-Assigned Managed Identity."
+estimatedMinutes: 10
+docLinks:
+  - title:
+      en: "Managed identities for Azure resources"
+      pt-br: "Managed identities para recursos do Azure"
+    url: https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/overview
+  - title:
+      en: "Azure built-in roles (RBAC)"
+      pt-br: "Funções internas do Azure (RBAC)"
+    url: https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles
+hints:
+  - en: "`Contributor` manages Azure infrastructure (control plane) but CANNOT assign RBAC roles and does not grant data-plane blob read access cleanly like `Storage Blob Data Reader`."
+    pt-br: "`Contributor` gerencia infraestrutura (control plane), mas NÃO cria role assignments e não substitui permissões de data plane como `Storage Blob Data Reader`."
+  - en: "Prefer **User-Assigned Managed Identity** when multiple services share one identity or when you want to wire RBAC before creating the compute resource."
+    pt-br: "Prefira **User-Assigned Managed Identity** quando múltiplos serviços compartilham uma identidade ou para configurar RBAC antes do recurso de compute existir."
+concepts:
+  - managed-identity
+  - rbac-least-privilege
+  - data-plane-vs-control-plane
+scenario:
+  questions:
+    - id: q1-storage-data-plane
+      prompt:
+        en: "An Azure Container App uses a Managed Identity to read blobs from Azure Storage via `DefaultAzureCredential`. Which RBAC role follows least privilege?"
+        pt-br: "Um Azure Container App usa Managed Identity para ler blobs no Azure Storage via `DefaultAzureCredential`. Qual role RBAC segue menor privilégio?"
+      options:
+        - id: contributor
+          label:
+            en: "Contributor on the Resource Group"
+            pt-br: "Contributor no Resource Group"
+        - id: storage-blob-data-reader
+          label:
+            en: "Storage Blob Data Reader scoped directly to the Storage Account (or container)"
+            pt-br: "Storage Blob Data Reader no escopo direto da Storage Account (ou container)"
+        - id: owner
+          label:
+            en: "Owner on the Subscription"
+            pt-br: "Owner na Subscription"
+      correctOptionId: storage-blob-data-reader
+      explanation:
+        en: "`Contributor` only covers management/control-plane operations, not Entra ID blob data-plane reads (`DefaultAzureCredential`). `Storage Blob Data Reader` grants read-only blob data access with zero management rights."
+        pt-br: "`Contributor` cobre apenas control plane, não leitura de dados via Entra ID. `Storage Blob Data Reader` concede apenas leitura de blobs no data plane."
+      conceptTag: rbac-least-privilege
+    - id: q2-user-vs-system-mi
+      prompt:
+        en: "You deploy 4 worker microservices that all need identical read-only Key Vault + Service Bus permissions, and you want to assign RBAC roles in Bicep before the Container Apps exist. Which Managed Identity type fits best?"
+        pt-br: "Você implanta 4 microsserviços com as mesmas permissões no Key Vault e Service Bus e quer atribuir RBAC no Bicep antes dos Container Apps existirem. Qual Managed Identity escolher?"
+      options:
+        - id: user-assigned
+          label:
+            en: "User-Assigned Managed Identity (`Microsoft.ManagedIdentity/userAssignedIdentities`)"
+            pt-br: "User-Assigned Managed Identity (`Microsoft.ManagedIdentity/userAssignedIdentities`)"
+        - id: system-assigned
+          label:
+            en: "System-Assigned Managed Identity on each app separately"
+            pt-br: "System-Assigned Managed Identity separada em cada app"
+        - id: sas-token
+          label:
+            en: "A shared 10-year SAS connection string in Git"
+            pt-br: "Uma connection string SAS de 10 anos no Git"
+      correctOptionId: user-assigned
+      explanation:
+        en: "User-Assigned Managed Identity has an independent lifecycle, can be shared across resources, and avoids circular Bicep dependencies when wiring RBAC."
+        pt-br: "User-Assigned Managed Identity possui ciclo de vida independente, pode ser compartilhada e evita dependências circulares ao configurar RBAC."
+      conceptTag: managed-identity
+    - id: q3-eliminate-secrets
+      prompt:
+        en: "Why does `DefaultAzureCredential` in `.NET` (`Azure.Identity`) eliminate secret rotation incidents in production?"
+        pt-br: "Por que `DefaultAzureCredential` em `.NET` (`Azure.Identity`) elimina incidentes de rotação de segredos em produção?"
+      options:
+        - id: short-lived-tokens
+          label:
+            en: "In Azure, it requests short-lived Entra ID tokens from the local Managed Identity endpoint without storing static keys or passwords in config"
+            pt-br: "No Azure, ele obtém tokens de curta duração do Entra ID via endpoint local da Managed Identity sem armazenar chaves estáticas na configuração"
+        - id: disables-tls
+          label:
+            en: "It bypasses authentication inside the VNet"
+            pt-br: "Ele desativa autenticação dentro da VNet"
+        - id: encrypts-env
+          label:
+            en: "It automatically commits `.env` encrypted into GitHub"
+            pt-br: "Ele commita o `.env` criptografado no GitHub"
+      correctOptionId: short-lived-tokens
+      explanation:
+        en: "Managed Identity mints short-lived OAuth tokens automatically from the Azure IMDS/identity endpoint, removing static connection strings from app settings."
+        pt-br: "Managed Identity obtém tokens OAuth de curta duração automaticamente, removendo connection strings estáticas das configurações."
+      conceptTag: data-plane-vs-control-plane

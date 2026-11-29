@@ -1,0 +1,65 @@
+id: 05-least-privilege-storage-mini-lab
+unitId: 01-cloud-security-foundations
+trackId: azure
+kind: mini-lab
+exerciseKind: azure-bicep
+title:
+  en: "Mini-Lab: Least-Privilege Storage + Managed Identity in Bicep"
+  pt-br: "Mini-Lab: Storage de Menor Privilégio + Managed Identity em Bicep"
+summary:
+  en: "Author a hardened Bicep template assigning Storage Blob Data Reader to a User-Assigned Managed Identity."
+  pt-br: "Escreva um template Bicep seguro atribuindo Storage Blob Data Reader a uma Managed Identity."
+estimatedMinutes: 15
+docLinks:
+  - title:
+      en: "Create Azure RBAC role assignments using Bicep"
+      pt-br: "Criar role assignments RBAC no Azure com Bicep"
+    url: https://learn.microsoft.com/en-us/azure/role-based-access-control/role-assignments-bicep
+  - title:
+      en: "Prevent Shared Key authorization for Azure Storage"
+      pt-br: "Desabilitar Shared Key authorization no Azure Storage"
+    url: https://learn.microsoft.com/en-us/azure/storage/common/shared-key-authorization-prevent
+hints:
+  - en: "Disable storage account access keys completely with `allowSharedKeyAccess: false`."
+    pt-br: "Desative chaves compartilhadas completamente com `allowSharedKeyAccess: false`."
+  - en: "Scope `Microsoft.Authorization/roleAssignments@2022-04-01` directly to `scope: storage` with built-in role ID `2a2b9908-6ea1-4ae2-8e65-a410df84e7d1` (Storage Blob Data Reader) and `principalType: 'ServicePrincipal'`."
+    pt-br: "Aponte `scope: storage` em `Microsoft.Authorization/roleAssignments@2022-04-01` usando a role `2a2b9908-6ea1-4ae2-8e65-a410df84e7d1` (Storage Blob Data Reader) e `principalType: 'ServicePrincipal'`."
+concepts:
+  - managed-identity
+  - rbac-least-privilege
+  - storage-shared-key-disable
+azureBicep:
+  editableFiles:
+    - main.bicep
+  entryFile: main.bicep
+  assertions:
+    - id: disable-shared-key
+      description:
+        en: "Disable legacy Shared Key access (allowSharedKeyAccess: false)"
+        pt-br: "Desabilitar Shared Key legado (allowSharedKeyAccess: false)"
+      kind: must-match
+      pattern: "allowSharedKeyAccess:\\s*false"
+    - id: user-assigned-identity
+      description:
+        en: "Declare Microsoft.ManagedIdentity/userAssignedIdentities"
+        pt-br: "Declarar Microsoft.ManagedIdentity/userAssignedIdentities"
+      kind: must-match
+      pattern: "Microsoft\\.ManagedIdentity/userAssignedIdentities"
+    - id: storage-scoped-rbac
+      description:
+        en: "Scope roleAssignment directly to the storage resource (scope: storage)"
+        pt-br: "Escopar o roleAssignment diretamente no recurso storage (scope: storage)"
+      kind: must-match
+      pattern: "scope:\\s*storage"
+    - id: blob-reader-role
+      description:
+        en: "Assign Storage Blob Data Reader (2a2b9908-6ea1-4ae2-8e65-a410df84e7d1) instead of Contributor/Owner"
+        pt-br: "Atribuir Storage Blob Data Reader (2a2b9908-6ea1-4ae2-8e65-a410df84e7d1) em vez de Contributor/Owner"
+      kind: must-match
+      pattern: "2a2b9908-6ea1-4ae2-8e65-a410df84e7d1"
+    - id: no-contributor-guid
+      description:
+        en: "Must NOT assign Contributor (b24988ac-6180-42a0-ab88-20f7382dd24c)"
+        pt-br: "NÃO deve atribuir Contributor (b24988ac-6180-42a0-ab88-20f7382dd24c)"
+      kind: must-not-match
+      pattern: "b24988ac-6180-42a0-ab88-20f7382dd24c"

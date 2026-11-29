@@ -63,6 +63,37 @@ export interface StudioMessages {
   draftSavedLabel: string;
   draftSavingLabel: string;
   lessonCompletedTag: string;
+  runAzureChecksLabel: string;
+  runningAzureChecksLabel: string;
+  azureConsoleTitle: string;
+  azureConsoleIdleHint: string;
+  azureAssertionsPassed: string;
+  azureAssertionsFailed: string;
+  bicepCliMissingTip: string;
+  bicepCompiledOk: string;
+  bicepCompileFailed: string;
+  lockedUnitLabel: string;
+  testOutLabel: string;
+  testOutConfirmLabel: string;
+  examPassedBadge: string;
+  examTitlePrefix: string;
+  examSubmitLabel: string;
+  examSubmittingLabel: string;
+  examPassBanner: string;
+  examFailBanner: string;
+  examScoreLabel: string;
+  examUnlockedUnitCta: string;
+  examReviewQueuedLabel: string;
+  examLiveChallengeHeading: string;
+  examScenariosHeading: string;
+  reviewPageTitle: string;
+  reviewEmptyTitle: string;
+  reviewEmptyBody: string;
+  reviewSubmitAnswer: string;
+  reviewNextItem: string;
+  reviewCorrectLabel: string;
+  reviewIncorrectLabel: string;
+  reviewIntervalLabel: string;
 }
 
 const MESSAGES: Record<Locale, StudioMessages> = {
@@ -103,7 +134,7 @@ const MESSAGES: Record<Locale, StudioMessages> = {
     plannedUnitHint: 'Expandable via Notebook',
     backToStudio: 'Back to Studio Home',
     lessonShellTitle: 'Lesson Workspace Preview',
-    lessonShellNote: 'This Lesson bundle is scheduled for Slice 03 (Azure Bicep & Exams).',
+    lessonShellNote: 'This Lesson bundle is not authored yet.',
     officialDocsLabel: 'Official Documentation',
     loadingLabel: 'Loading studio state from 127.0.0.1...',
     errorLoadLabel: 'Failed to load local studio API.',
@@ -129,6 +160,37 @@ const MESSAGES: Record<Locale, StudioMessages> = {
     draftSavedLabel: 'Draft saved',
     draftSavingLabel: 'Saving...',
     lessonCompletedTag: 'Completed',
+    runAzureChecksLabel: 'Run Bicep Checks',
+    runningAzureChecksLabel: 'Validating Bicep...',
+    azureConsoleTitle: 'Azure Offline Validator',
+    azureConsoleIdleHint: 'Edit main.bicep above and click Run Bicep Checks to verify security & architecture rules offline.',
+    azureAssertionsPassed: 'All Azure security & architecture checks passed',
+    azureAssertionsFailed: 'Azure template checks failed',
+    bicepCliMissingTip: 'az bicep CLI not installed — running structural offline checks (optional setup:',
+    bicepCompiledOk: 'az bicep build compiled cleanly',
+    bicepCompileFailed: 'az bicep build reported syntax/type errors',
+    lockedUnitLabel: 'Complete previous Checkpoint Exam to unlock',
+    testOutLabel: 'Test Out',
+    testOutConfirmLabel: 'Skip via Test-Out',
+    examPassedBadge: 'Passed',
+    examTitlePrefix: 'Checkpoint Exam',
+    examSubmitLabel: 'Submit Checkpoint Exam',
+    examSubmittingLabel: 'Grading exam...',
+    examPassBanner: 'Checkpoint Exam Passed — Next Unit Unlocked',
+    examFailBanner: 'Threshold not met — missed concepts added to Spaced Review',
+    examScoreLabel: 'Exam Score',
+    examUnlockedUnitCta: 'Return to Roadmap',
+    examReviewQueuedLabel: 'Spaced Review items queued',
+    examLiveChallengeHeading: 'Live Code / Config Fix (2x weight)',
+    examScenariosHeading: 'Architecture & Incident Scenarios',
+    reviewPageTitle: 'Spaced Review Queue',
+    reviewEmptyTitle: 'All caught up!',
+    reviewEmptyBody: 'No concepts are due for review right now. Missed Lesson drills and Checkpoint Exam items appear here automatically.',
+    reviewSubmitAnswer: 'Submit Answer',
+    reviewNextItem: 'Next Review Item',
+    reviewCorrectLabel: 'Locked in!',
+    reviewIncorrectLabel: 'Scheduled for immediate retry',
+    reviewIntervalLabel: 'Next review in',
   },
   'pt-br': {
     brandTitle: 'learn-sandbox',
@@ -167,7 +229,7 @@ const MESSAGES: Record<Locale, StudioMessages> = {
     plannedUnitHint: 'Expansível via Notebook',
     backToStudio: 'Voltar ao Studio Home',
     lessonShellTitle: 'Prévia do Workspace da Lesson',
-    lessonShellNote: 'Este pacote de Lesson será entregue na Fatia 03 (Azure Bicep & Exams).',
+    lessonShellNote: 'Este pacote de Lesson ainda não foi escrito.',
     officialDocsLabel: 'Documentação Oficial',
     loadingLabel: 'Carregando estúdio local em 127.0.0.1...',
     errorLoadLabel: 'Falha ao carregar a API local do estúdio.',
@@ -193,6 +255,37 @@ const MESSAGES: Record<Locale, StudioMessages> = {
     draftSavedLabel: 'Rascunho salvo',
     draftSavingLabel: 'Salvando...',
     lessonCompletedTag: 'Concluída',
+    runAzureChecksLabel: 'Validar Bicep',
+    runningAzureChecksLabel: 'Validando Bicep...',
+    azureConsoleTitle: 'Validador Offline Azure',
+    azureConsoleIdleHint: 'Edite o main.bicep acima e clique em Validar Bicep para checar segurança e arquitetura offline.',
+    azureAssertionsPassed: 'Todas as regras de segurança e arquitetura Azure passaram',
+    azureAssertionsFailed: 'Falha nas verificações do template Azure',
+    bicepCliMissingTip: 'az bicep CLI não instalado — rodando checagens estruturais offline (setup opcional:',
+    bicepCompiledOk: 'az bicep build compilou sem erros',
+    bicepCompileFailed: 'az bicep build reportou erros de sintaxe/tipo',
+    lockedUnitLabel: 'Conclua o Checkpoint Exam anterior para liberar',
+    testOutLabel: 'Test Out',
+    testOutConfirmLabel: 'Pular com Test-Out',
+    examPassedBadge: 'Aprovado',
+    examTitlePrefix: 'Checkpoint Exam',
+    examSubmitLabel: 'Enviar Checkpoint Exam',
+    examSubmittingLabel: 'Corrigindo exame...',
+    examPassBanner: 'Checkpoint Exam Aprovado — Próxima Unit Liberada',
+    examFailBanner: 'Meta não atingida — conceitos errados enviados para Spaced Review',
+    examScoreLabel: 'Nota do Exame',
+    examUnlockedUnitCta: 'Voltar ao Roadmap',
+    examReviewQueuedLabel: 'Itens adicionados ao Spaced Review',
+    examLiveChallengeHeading: 'Correção Ao Vivo de Código / Config (peso 2x)',
+    examScenariosHeading: 'Cenários de Arquitetura & Incidentes',
+    reviewPageTitle: 'Fila de Spaced Review',
+    reviewEmptyTitle: 'Tudo em dia!',
+    reviewEmptyBody: 'Nenhum conceito pendente agora. Erros em Lessons e Checkpoint Exams aparecem aqui automaticamente.',
+    reviewSubmitAnswer: 'Confirmar Resposta',
+    reviewNextItem: 'Próximo Item',
+    reviewCorrectLabel: 'Consolidado!',
+    reviewIncorrectLabel: 'Agendado para revisão imediata',
+    reviewIntervalLabel: 'Próxima revisão em',
   },
 };
 

@@ -1,6 +1,8 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { useStudioState } from './hooks/useStudioState.js';
+import { CheckpointExamPage } from './pages/CheckpointExamPage.js';
 import { LessonWorkspacePage } from './pages/LessonWorkspacePage.js';
+import { SpacedReviewPage } from './pages/SpacedReviewPage.js';
 import { StudioHomePage } from './pages/StudioHomePage.js';
 
 export function App() {
@@ -15,6 +17,11 @@ export function App() {
           path="/tracks/:trackId/units/:unitId/lessons/:lessonId"
           element={<LessonWorkspacePage studio={studio} />}
         />
+        <Route
+          path="/tracks/:trackId/units/:unitId/exam"
+          element={<CheckpointExamPage studio={studio} />}
+        />
+        <Route path="/review" element={<SpacedReviewPage studio={studio} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

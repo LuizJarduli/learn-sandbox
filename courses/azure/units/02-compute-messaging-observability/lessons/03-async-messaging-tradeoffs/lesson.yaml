@@ -1,0 +1,94 @@
+id: 03-async-messaging-tradeoffs
+unitId: 02-compute-messaging-observability
+trackId: azure
+kind: lesson
+exerciseKind: scenario
+title:
+  en: "Service Bus vs Event Grid vs Event Hubs"
+  pt-br: "Service Bus vs Event Grid vs Event Hubs"
+summary:
+  en: "Distinguish commands/queues, discrete domain events, and high-throughput telemetry streams."
+  pt-br: "Diferencie comandos/filas, eventos discretos de domínio e streams de telemetria de alta vazão."
+estimatedMinutes: 10
+docLinks:
+  - title:
+      en: "Choose between Azure messaging services"
+      pt-br: "Escolha entre os serviços de mensageria do Azure"
+    url: https://learn.microsoft.com/en-us/azure/service-bus-messaging/service-bus-async-messaging
+hints:
+  - en: "**Service Bus** = reliable commands/transactions (FIFO sessions, dead-letter queues, lock/complete). **Event Grid** = reactive push notifications. **Event Hubs** = partitioned high-throughput append-only telemetry stream."
+    pt-br: "**Service Bus** = comandos/transações confiáveis (sessões FIFO, DLQ, lock/complete). **Event Grid** = notificações reativas push. **Event Hubs** = stream particionado de telemetria de alta vazão."
+  - en: "Never put high-value financial order commands on Event Grid alone when you need ordered FIFO sessions and dead-letter replay."
+    pt-br: "Não use apenas Event Grid para comandos financeiros críticos quando precisar de sessões FIFO e Dead-Letter Queue."
+concepts:
+  - service-bus
+  - event-grid
+  - event-hubs
+scenario:
+  questions:
+    - id: q1-order-commands
+      prompt:
+        en: "An e-commerce API dispatches `ChargePayment` commands that require at-least-once delivery, FIFO ordering per `OrderId`, duplicate detection, and a Dead-Letter Queue (DLQ) for failed retries. Which service fits?"
+        pt-br: "Uma API envia comandos `ChargePayment` que exigem entrega confiável, ordenação FIFO por `OrderId`, detecção de duplicidade e Dead-Letter Queue (DLQ). Qual serviço usar?"
+      options:
+        - id: service-bus
+          label:
+            en: "Azure Service Bus (with Sessions enabled)"
+            pt-br: "Azure Service Bus (com Sessions habilitadas)"
+        - id: event-grid
+          label:
+            en: "Azure Event Grid"
+            pt-br: "Azure Event Grid"
+        - id: event-hubs
+          label:
+            en: "Azure Event Hubs"
+            pt-br: "Azure Event Hubs"
+      correctOptionId: service-bus
+      explanation:
+        en: "Service Bus is built for enterprise transactional messaging with Sessions (FIFO), duplicate detection, peek-lock semantics, and first-class Dead-Letter Queues."
+        pt-br: "Service Bus foi feito para mensageria transacional com Sessions (FIFO), detecção de duplicidade, peek-lock e Dead-Letter Queue nativa."
+      conceptTag: service-bus
+    - id: q2-blob-created-trigger
+      prompt:
+        en: "You want an Azure Function to react immediately whenever a customer uploads a new invoice PDF to Blob Storage without polling a queue. Which service routes that discrete event?"
+        pt-br: "Você quer que uma Azure Function reaja imediatamente quando um PDF de nota fiscal é enviado ao Blob Storage sem fazer polling. Qual serviço roteia esse evento?"
+      options:
+        - id: event-grid
+          label:
+            en: "Azure Event Grid"
+            pt-br: "Azure Event Grid"
+        - id: event-hubs
+          label:
+            en: "Azure Event Hubs"
+            pt-br: "Azure Event Hubs"
+        - id: storage-table
+          label:
+            en: "Azure Table Storage"
+            pt-br: "Azure Table Storage"
+      correctOptionId: event-grid
+      explanation:
+        en: "Event Grid is Azure's serverless push event router with native publishers like Blob Storage (`Microsoft.Storage.BlobCreated`) and topic-filter subscriptions."
+        pt-br: "Event Grid é o roteador serverless push do Azure com publicadores nativos como Blob Storage (`Microsoft.Storage.BlobCreated`)."
+      conceptTag: event-grid
+    - id: q3-iot-telemetry-stream
+      prompt:
+        en: "50,000 IoT sensors emit 200,000 telemetry events/second that multiple downstream analytics consumers must replay over a 7-day retention window. Which service is designed for this?"
+        pt-br: "50.000 sensores IoT emitem 200.000 eventos/s que múltiplos consumidores de analytics precisam reprocessar dentro de uma janela de 7 dias. Qual serviço usar?"
+      options:
+        - id: event-hubs
+          label:
+            en: "Azure Event Hubs"
+            pt-br: "Azure Event Hubs"
+        - id: service-bus-basic
+          label:
+            en: "Azure Service Bus Basic"
+            pt-br: "Azure Service Bus Basic"
+        - id: event-grid
+          label:
+            en: "Azure Event Grid"
+            pt-br: "Azure Event Grid"
+      correctOptionId: event-hubs
+      explanation:
+        en: "Event Hubs is Azure's Kafka-compatible partitioned event streaming engine designed for millions of events/sec and offset-based consumer replay."
+        pt-br: "Event Hubs é o motor de streaming particionado compatível com Kafka para milhões de eventos/s e replay por offset."
+      conceptTag: event-hubs

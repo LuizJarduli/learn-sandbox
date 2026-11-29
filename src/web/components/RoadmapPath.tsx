@@ -1,4 +1,4 @@
-import { Award, Check, ChevronRight, Clock, Code2, FileText, Lock } from 'lucide-react';
+import { Award, Check, ChevronRight, Clock, Code2, FastForward, FileText, Lock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Locale, TrackDetail } from '../../shared/course-schema.js';
 import type { StudioMessages } from '../i18n/messages.js';
@@ -7,6 +7,7 @@ interface RoadmapPathProps {
   track: TrackDetail;
   locale: Locale;
   completedLessonKeys: string[];
+  unlockedUnitKeys: string[];
   messages: StudioMessages;
 }
 
@@ -14,9 +15,11 @@ export function RoadmapPath({
   track,
   locale,
   completedLessonKeys,
+  unlockedUnitKeys,
   messages,
 }: RoadmapPathProps) {
   const completedSet = new Set(completedLessonKeys);
+  const passedUnitSet = new Set(unlockedUnitKeys);
 
   return (
     <section aria-labelledby="roadmap-heading" className="space-y-6">
@@ -69,13 +72,26 @@ export function RoadmapPath({
               <div className="space-y-4 border-l-2 pl-4" style={{ borderColor: 'var(--border-subtle)' }}>
                 {tierUnits.map((unit) => {
                   const isReady = unit.status === 'ready';
+                  const unitIdx = track.units.findIndex((entry) => entry.id === unit.id);
+                  const prevUnit = unitIdx > 0 ? track.units[unitIdx - 1] : undefined;
+                  const unitPassed = passedUnitSet.has(`${track.manifest.id}:${unit.id}`);
+                  const isUnlocked =
+                    isReady &&
+                    (unit.order === 1 ||
+                      !prevUnit ||
+                      passedUnitSet.has(`${track.manifest.id}:${prevUnit.id}`));
+
                   return (
                     <article
                       key={unit.id}
                       className="ide-card rounded-md p-4"
                       style={{
                         borderLeftWidth: '3px',
-                        borderLeftColor: isReady ? 'var(--accent-info)' : 'var(--text-muted)',
+                        borderLeftColor: unitPassed
+                          ? 'var(--accent-pass-bright)'
+                          : isUnlocked
+                            ? 'var(--accent-info)'
+                            : 'var(--text-muted)',
                         opacity: isReady ? 1 : 0.78,
                       }}
                     >
@@ -99,6 +115,18 @@ export function RoadmapPath({
                                 [{unit.certification}]
                               </span>
                             ) : null}
+                            {unitPassed ? (
+                              <span
+                                className="font-mono-ide inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px]"
+                                style={{
+                                  backgroundColor: 'var(--bg-canvas)',
+                                  color: 'var(--accent-pass-bright)',
+                                }}
+                              >
+                                <Check className="h-3 w-3" aria-hidden="true" />
+                                {messages.examPassedBadge}
+                              </span>
+                            ) : null}
                           </div>
                           <h3 className="text-base font-semibold" style={{ color: 'var(--text-bright)' }}>
                             {unit.title[locale]}
@@ -120,6 +148,32 @@ export function RoadmapPath({
                             <Lock className="h-3 w-3" aria-hidden="true" />
                             {messages.plannedUnitHint}
                           </span>
+                        ) : !isUnlocked && prevUnit ? (
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span
+                              className="inline-flex items-center gap-1 rounded border px-2 py-1 text-[11px]"
+                              style={{
+                                backgroundColor: 'var(--bg-canvas)',
+                                borderColor: 'var(--border-subtle)',
+                                color: 'var(--text-muted)',
+                              }}
+                            >
+                              <Lock className="h-3 w-3" aria-hidden="true" />
+                              {messages.lockedUnitLabel}
+                            </span>
+                            <Link
+                              to={`/tracks/${track.manifest.id}/units/${prevUnit.id}/exam?mode=test-out`}
+                              className="ide-focus font-mono-ide inline-flex items-center gap-1 rounded border px-2.5 py-1 text-[11px] font-semibold"
+                              style={{
+                                backgroundColor: 'var(--bg-canvas)',
+                                borderColor: 'var(--accent-checkpoint)',
+                                color: 'var(--accent-checkpoint)',
+                              }}
+                            >
+                              <FastForward className="h-3 w-3" aria-hidden="true" />
+                              {messages.testOutLabel}
+                            </Link>
+                          </div>
                         ) : null}
                       </div>
 
@@ -138,6 +192,7 @@ export function RoadmapPath({
                                   style={{
                                     backgroundColor: 'var(--bg-canvas)',
                                     borderColor: isCompleted ? 'var(--accent-pass)' : 'var(--border-subtle)',
+                                    opacity: isUnlocked ? 1 : 0.72,
                                   }}
                                 >
                                   <div className="flex min-w-0 items-center gap-3">
@@ -199,26 +254,34 @@ export function RoadmapPath({
 
                           {unit.checkpoint ? (
                             <li>
-                              <div
-                                className="flex items-center justify-between gap-3 rounded border px-3 py-2"
+                              <Link
+                                to={`/tracks/${track.manifest.id}/units/${unit.id}/exam`}
+                                className="ide-focus group flex items-center justify-between gap-3 rounded border px-3 py-2 transition-colors hover:bg-[var(--bg-hover)]"
                                 style={{
                                   backgroundColor: 'var(--bg-gutter)',
-                                  borderColor: 'var(--accent-checkpoint)',
+                                  borderColor: unitPassed ? 'var(--accent-pass-bright)' : 'var(--accent-checkpoint)',
                                 }}
                               >
                                 <div className="flex min-w-0 items-center gap-3">
                                   <span
                                     className="flex h-6 w-6 shrink-0 items-center justify-center rounded border"
                                     style={{
-                                      borderColor: 'var(--accent-checkpoint)',
-                                      color: 'var(--accent-checkpoint)',
+                                      borderColor: unitPassed ? 'var(--accent-pass-bright)' : 'var(--accent-checkpoint)',
+                                      color: unitPassed ? 'var(--accent-pass-bright)' : 'var(--accent-checkpoint)',
                                     }}
                                   >
-                                    <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                                    {unitPassed ? (
+                                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                                    ) : (
+                                      <Award className="h-3.5 w-3.5" aria-hidden="true" />
+                                    )}
                                   </span>
                                   <div className="min-w-0">
-                                    <div className="flex items-center gap-2">
-                                      <span className="truncate text-sm font-semibold" style={{ color: 'var(--accent-checkpoint)' }}>
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      <span
+                                        className="truncate text-sm font-semibold"
+                                        style={{ color: unitPassed ? 'var(--accent-pass-bright)' : 'var(--accent-checkpoint)' }}
+                                      >
                                         {unit.checkpoint.title[locale]}
                                       </span>
                                       <span className="tabular-telemetry rounded px-1.5 py-0.5 text-[10px]" style={{ backgroundColor: 'var(--bg-tool)', color: 'var(--accent-checkpoint)' }}>
@@ -230,10 +293,13 @@ export function RoadmapPath({
                                     </p>
                                   </div>
                                 </div>
-                                <span className="tabular-telemetry shrink-0 text-xs" style={{ color: 'var(--text-muted)' }}>
-                                  {unit.checkpoint.estimatedMinutes}m
-                                </span>
-                              </div>
+                                <div className="flex shrink-0 items-center gap-2">
+                                  <span className="tabular-telemetry text-xs" style={{ color: 'var(--text-muted)' }}>
+                                    {unit.checkpoint.estimatedMinutes}m
+                                  </span>
+                                  <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
+                                </div>
+                              </Link>
                             </li>
                           ) : null}
                         </ol>

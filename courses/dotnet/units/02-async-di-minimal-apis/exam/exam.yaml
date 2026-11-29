@@ -1,0 +1,88 @@
+id: 06-checkpoint-async-di-apis
+trackId: dotnet
+unitId: 02-async-di-minimal-apis
+passThreshold: 80
+estimatedMinutes: 12
+title:
+  en: "Checkpoint Exam: Async, DI & Minimal APIs"
+  pt-br: "Checkpoint Exam: Async, DI & Minimal APIs"
+summary:
+  en: "Diagnose DI lifetimes, CancellationToken propagation, and Minimal API TypedResults (>=80%)."
+  pt-br: "Diagnostique lifetimes de DI, propagação de CancellationToken e TypedResults em Minimal APIs (>=80%)."
+questions:
+  - id: exam-dotnet-u2-q1
+    prompt:
+      en: "Which bug occurs when a `Singleton` background job injects a `Scoped` `DbContext` directly in its constructor?"
+      pt-br: "Qual bug ocorre quando um `BackgroundService` (`Singleton`) recebe um `DbContext` (`Scoped`) direto no construtor?"
+    options:
+      - id: captive-dependency
+        label:
+          en: "Captive dependency: the `Scoped` `DbContext` is trapped for the lifetime of the process instead of being scoped per unit of work"
+          pt-br: "Captive dependency: o `DbContext` fica preso durante toda a vida do processo em vez de ser escopado por unidade de trabalho"
+      - id: faster-queries
+        label:
+          en: "EF Core automatically pools connections faster"
+          pt-br: "O EF Core faz pool mais rápido"
+      - id: transient-upgrade
+        label:
+          en: "The container converts the Singleton to Transient silently"
+          pt-br: "O container converte o Singleton em Transient"
+    correctOptionId: captive-dependency
+    explanation:
+      en: "Always use `IServiceScopeFactory.CreateAsyncScope()` inside Singletons when resolving Scoped dependencies like `DbContext`."
+      pt-br: "Sempre use `IServiceScopeFactory.CreateAsyncScope()` dentro de Singletons para resolver dependências `Scoped`."
+    conceptTag: captive-dependency
+  - id: exam-dotnet-u2-q2
+    prompt:
+      en: "Why should you pass `{OrderId}` in `logger.LogInformation(\"Created {OrderId}\", id)` instead of `$\"Created {id}\"`?"
+      pt-br: "Por que passar `{OrderId}` em `logger.LogInformation(\"Created {OrderId}\", id)` em vez de `$\"Created {id}\"`?"
+    options:
+      - id: structured-properties
+        label:
+          en: "Structured logging preserves `OrderId` as a queryable telemetry property and skips formatting when the log level is disabled"
+          pt-br: "Logging estruturado preserva `OrderId` como propriedade consultável na telemetria e evita alocação se o nível estiver desabilitado"
+      - id: syntax-required
+        label:
+          en: "C# throws a compile error on interpolated strings inside methods"
+          pt-br: "C# dá erro de compilação com strings interpoladas"
+      - id: encrypts-logs
+        label:
+          en: "Message templates automatically hash all values"
+          pt-br: "Message templates fazem hash automático de tudo"
+    correctOptionId: structured-properties
+    explanation:
+      en: "Message templates preserve structured fields for Application Insights/OpenTelemetry queries and avoid unnecessary string allocation."
+      pt-br: "Message templates preservam campos estruturados no Application Insights/OpenTelemetry e evitam alocações desnecessárias."
+    conceptTag: structured-logging
+  - id: exam-dotnet-u2-q3
+    prompt:
+      en: "What risk arises from calling `httpClient.GetStringAsync(url).Result` inside an ASP.NET Core request handler under high concurrency?"
+      pt-br: "Qual risco surge ao chamar `.Result` dentro de um handler ASP.NET Core sob alta concorrência?"
+    options:
+      - id: thread-pool-starvation
+        label:
+          en: "Sync-over-async blocks ThreadPool threads and causes thread pool starvation (severe latency/503s)"
+          pt-br: "Sync-over-async bloqueia threads do ThreadPool e causa thread pool starvation (latência severa / 503)"
+      - id: auto-retries
+        label:
+          en: "It retries failed requests automatically"
+          pt-br: "Ele faz retry automático"
+      - id: reduces-memory
+        label:
+          en: "It lowers heap allocations"
+          pt-br: "Ele reduz alocações no heap"
+    correctOptionId: thread-pool-starvation
+    explanation:
+      en: "Blocking on `Task` ties up worker threads while waiting on I/O; always `await` asynchronously and pass `CancellationToken`."
+      pt-br: "Bloquear em `Task` prende threads trabalhadoras esperando I/O; sempre use `await` e propague `CancellationToken`."
+    conceptTag: async-await-task
+liveChallenge:
+  kind: dotnet-code
+  prompt:
+    en: "Fix `HealthEndpoints.CheckDependencyAsync`: replace blocking `.Result`, propagate `CancellationToken`, and return `TypedResults.Ok` vs `TypedResults.StatusCode(503)`."
+    pt-br: "Corrija `HealthEndpoints.CheckDependencyAsync`: remova `.Result` bloqueante, propague `CancellationToken` e retorne `TypedResults.Ok` ou `TypedResults.StatusCode(503)`."
+  dotnet:
+    useAspNetCore: true
+    editableFiles:
+      - HealthEndpoints.cs
+    entryFile: HealthEndpoints.cs

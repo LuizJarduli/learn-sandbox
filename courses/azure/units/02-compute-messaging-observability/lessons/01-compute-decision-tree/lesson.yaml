@@ -1,0 +1,98 @@
+id: 01-compute-decision-tree
+unitId: 02-compute-messaging-observability
+trackId: azure
+kind: lesson
+exerciseKind: scenario
+title:
+  en: "Compute Decision Tree: App Service, Container Apps, Functions & AKS"
+  pt-br: "Árvore de Decisão de Compute: App Service, Container Apps, Functions & AKS"
+summary:
+  en: "Pick the simplest Azure compute tier matching scaling, cold-start, networking, and ops constraints."
+  pt-br: "Escolha o serviço de compute mais simples que atende escala, cold-start, rede e operação."
+estimatedMinutes: 10
+docLinks:
+  - title:
+      en: "Choose an Azure compute service"
+      pt-br: "Escolha um serviço de compute no Azure"
+    url: https://learn.microsoft.com/en-us/azure/architecture/guide/technology-choices/compute-decision-tree
+  - title:
+      en: "Azure Container Apps overview"
+      pt-br: "Visão geral de Azure Container Apps"
+    url: https://learn.microsoft.com/en-us/azure/container-apps/overview
+hints:
+  - en: "Prefer **Azure Container Apps** for event-driven microservices or scale-to-zero containers with KEDA without managing Kubernetes control planes."
+    pt-br: "Prefira **Azure Container Apps** para microsserviços orientados a eventos ou containers com KEDA sem gerenciar control plane de Kubernetes."
+  - en: "Choose **AKS** only when you explicitly need Kubernetes APIs, custom operators, daemonsets, or full node-level cluster control."
+    pt-br: "Escolha **AKS** apenas quando precisar explicitamente da API Kubernetes, operators customizados ou controle total dos nós."
+concepts:
+  - compute-decision-tree
+  - container-apps-vs-aks
+  - functions-vs-app-service
+scenario:
+  questions:
+    - id: q1-microservices-no-k8s-ops
+      prompt:
+        en: "A small team of 4 engineers needs to deploy 5 containerized .NET 10 APIs and queue workers that scale on Service Bus queue depth (via KEDA) and scale to zero in dev—without hiring a Kubernetes platform team. Which host wins?"
+        pt-br: "Um time de 4 engenheiros precisa subir 5 APIs .NET 10 containerizadas e workers que escalam pelo tamanho da fila Service Bus (KEDA) sem manter cluster Kubernetes. Qual host escolher?"
+      options:
+        - id: container-apps
+          label:
+            en: "Azure Container Apps"
+            pt-br: "Azure Container Apps"
+        - id: aks
+          label:
+            en: "Azure Kubernetes Service (AKS) with manual node pools"
+            pt-br: "Azure Kubernetes Service (AKS) com node pools manuais"
+        - id: vm-scale-set
+          label:
+            en: "Raw Virtual Machine Scale Sets"
+            pt-br: "Virtual Machine Scale Sets puros"
+      correctOptionId: container-apps
+      explanation:
+        en: "Azure Container Apps gives you KEDA autoscaling, revisions/traffic splitting, Dapr, and VNet isolation on top of managed Envoy/Kubernetes without Kubernetes cluster operations."
+        pt-br: "Azure Container Apps oferece KEDA, traffic splitting, Dapr e isolamento em VNet sem o peso operacional de manter um cluster AKS."
+      conceptTag: container-apps-vs-aks
+    - id: q2-event-webhook-burst
+      prompt:
+        en: "You need an isolated webhook endpoint that receives bursts of 500 JSON payloads a few times per day and stays idle 95% of the day. Which option minimizes ops and cost?"
+        pt-br: "Você precisa de um endpoint webhook isolado que recebe rajadas poucas vezes ao dia e fica ocioso 95% do tempo. Qual opção minimiza custo e operação?"
+      options:
+        - id: functions-flex
+          label:
+            en: "Azure Functions (Flex Consumption)"
+            pt-br: "Azure Functions (Flex Consumption)"
+        - id: dedicated-aks
+          label:
+            en: "A 3-node AKS cluster"
+            pt-br: "Um cluster AKS de 3 nós"
+        - id: app-service-p3v3
+          label:
+            en: "App Service Plan P3v3 always-on"
+            pt-br: "App Service Plan P3v3 ligado 24/7"
+      correctOptionId: functions-flex
+      explanation:
+        en: "Azure Functions Flex Consumption bills per execution with fast elastic scaling and VNet support for spiky, event-driven workloads."
+        pt-br: "Azure Functions Flex Consumption cobra por execução com escala elástica rápida e suporte a VNet para cargas em rajadas."
+      conceptTag: functions-vs-app-service
+    - id: q3-when-aks
+      prompt:
+        en: "Which requirement genuinely justifies picking AKS over App Service or Container Apps?"
+        pt-br: "Qual requisito realmente justifica escolher AKS em vez de App Service ou Container Apps?"
+      options:
+        - id: custom-crds
+          label:
+            en: "Needing custom Kubernetes CRDs/Operators, DaemonSets, GPU node pools, or multi-cloud K8s portability"
+            pt-br: "Precisar de CRDs/Operators Kubernetes customizados, DaemonSets, node pools GPU ou portabilidade K8s multi-cloud"
+        - id: running-dotnet
+          label:
+            en: "Running an ASP.NET Core REST API"
+            pt-br: "Rodar uma API REST em ASP.NET Core"
+        - id: ssl-cert
+          label:
+            en: "Terminating HTTPS TLS certificates"
+            pt-br: "Terminar certificados HTTPS TLS"
+      correctOptionId: custom-crds
+      explanation:
+        en: "Pick AKS when you specifically need Kubernetes platform primitives (CRDs, Operators, DaemonSets, specialized node pools)—not merely to host standard web APIs."
+        pt-br: "Escolha AKS quando precisar de primitivos da plataforma Kubernetes (CRDs, Operators, DaemonSets, GPUs), nunca apenas para subir APIs comuns."
+      conceptTag: compute-decision-tree

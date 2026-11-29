@@ -1,0 +1,112 @@
+id: 06-checkpoint-cloud-security
+trackId: azure
+unitId: 01-cloud-security-foundations
+passThreshold: 80
+estimatedMinutes: 12
+title:
+  en: "Checkpoint Exam: Cloud & Security Foundations"
+  pt-br: "Checkpoint Exam: Fundações de Cloud & Segurança"
+summary:
+  en: "Triage an RBAC/network incident scenario and fix an insecure Storage Bicep template (>=80%)."
+  pt-br: "Investigue um incidente de RBAC/rede e corrija um template Bicep inseguro de Storage (>=80%)."
+questions:
+  - id: exam-azure-u1-q1
+    prompt:
+      en: "A team grants `Contributor` on a Resource Group to a web app's Managed Identity so it can read blobs with `DefaultAzureCredential`, yet blob reads still fail with `403 AuthorizationPermissionMismatch`. Why?"
+      pt-br: "Um time concede `Contributor` no Resource Group para a Managed Identity de uma API ler blobs via `DefaultAzureCredential`, mas a leitura ainda falha com `403`. Por quê?"
+    options:
+      - id: control-vs-data
+        label:
+          en: "`Contributor` grants control-plane management rights only, not Entra ID data-plane permissions like `Storage Blob Data Reader`"
+          pt-br: "`Contributor` concede permissões apenas de control plane, não permissões de data plane como `Storage Blob Data Reader`"
+      - id: needs-owner
+        label:
+          en: "Managed Identity always requires Subscription `Owner`"
+          pt-br: "Managed Identity sempre exige `Owner` na Subscription"
+      - id: tls-too-high
+        label:
+          en: "TLS 1.2 blocks Entra ID tokens"
+          pt-br: "TLS 1.2 bloqueia tokens Entra ID"
+    correctOptionId: control-vs-data
+    explanation:
+      en: "Control-plane RBAC (`Contributor`) cannot read blob data over Entra ID; grant `Storage Blob Data Reader` directly at the Storage/Container scope."
+      pt-br: "Roles de control plane (`Contributor`) não leem dados de blobs via Entra ID; atribua `Storage Blob Data Reader` no Storage/Container."
+    conceptTag: rbac-least-privilege
+  - id: exam-azure-u1-q2
+    prompt:
+      en: "Which lock prevents accidental deletion of a production Storage Account while still permitting tier changes and firewall updates?"
+      pt-br: "Qual lock previne exclusão acidental de uma Storage Account de produção mas permite atualizar firewall e configurações?"
+    options:
+      - id: cannot-delete
+        label:
+          en: "`CanNotDelete`"
+          pt-br: "`CanNotDelete`"
+      - id: read-only
+        label:
+          en: "`ReadOnly`"
+          pt-br: "`ReadOnly`"
+      - id: soft-delete
+        label:
+          en: "Blob versioning"
+          pt-br: "Versionamento de blob"
+    correctOptionId: cannot-delete
+    explanation:
+      en: "`CanNotDelete` blocks DELETE while permitting updates; `ReadOnly` blocks configuration updates and `listKeys`."
+      pt-br: "`CanNotDelete` bloqueia exclusão permitindo atualizações; `ReadOnly` bloqueia alterações e `listKeys`."
+    conceptTag: resource-locks
+  - id: exam-azure-u1-q3
+    prompt:
+      en: "After disabling public network access on Azure SQL and adding a Private Endpoint inside `pe-subnet`, clients inside the VNet still try to connect to SQL's public IP and fail. What was forgotten?"
+      pt-br: "Após desabilitar acesso público no Azure SQL e criar um Private Endpoint na `pe-subnet`, clientes na VNet ainda tentam conectar ao IP público e falham. O que faltou?"
+    options:
+      - id: private-dns
+        label:
+          en: "Linking a Private DNS Zone (`privatelink.database.windows.net`) to the VNet with an A-record pointing to the Private Endpoint IP"
+          pt-br: "Vincular a Private DNS Zone (`privatelink.database.windows.net`) à VNet com registro A apontando para o IP privado"
+      - id: public-nsg
+        label:
+          en: "Attaching a Public IP to the Private Endpoint"
+          pt-br: "Associar um IP público ao Private Endpoint"
+      - id: disable-https
+        label:
+          en: "Disabling TLS on port 1433"
+          pt-br: "Desabilitar TLS na porta 1433"
+    correctOptionId: private-dns
+    explanation:
+      en: "Without a linked Private DNS Zone (`privatelink.*`), DNS resolves the service FQDN to its public IP instead of the Private Endpoint's VNet IP."
+      pt-br: "Sem uma Private DNS Zone vinculada à VNet, o DNS resolve o FQDN para o IP público em vez do IP privado do Private Endpoint."
+    conceptTag: private-endpoint-dns
+liveChallenge:
+  kind: azure-bicep
+  prompt:
+    en: "Fix `main.bicep`: enforce TLS 1.2, disable `allowBlobPublicAccess` and `allowSharedKeyAccess`, and set `publicNetworkAccess: 'Disabled'`."
+    pt-br: "Corrija `main.bicep`: exija TLS 1.2, desative `allowBlobPublicAccess` e `allowSharedKeyAccess`, e defina `publicNetworkAccess: 'Disabled'`."
+  azureBicep:
+    editableFiles:
+      - main.bicep
+    entryFile: main.bicep
+    assertions:
+      - id: tls-1-2
+        description:
+          en: "Enforce minimumTlsVersion: 'TLS1_2'"
+          pt-br: "Exigir minimumTlsVersion: 'TLS1_2'"
+        kind: must-match
+        pattern: "minimumTlsVersion:\\s*'TLS1_2'"
+      - id: no-public-blob
+        description:
+          en: "Set allowBlobPublicAccess: false"
+          pt-br: "Definir allowBlobPublicAccess: false"
+        kind: must-match
+        pattern: "allowBlobPublicAccess:\\s*false"
+      - id: no-shared-key
+        description:
+          en: "Set allowSharedKeyAccess: false"
+          pt-br: "Definir allowSharedKeyAccess: false"
+        kind: must-match
+        pattern: "allowSharedKeyAccess:\\s*false"
+      - id: private-only-network
+        description:
+          en: "Disable public internet endpoint (publicNetworkAccess: 'Disabled')"
+          pt-br: "Desabilitar acesso pela rede pública (publicNetworkAccess: 'Disabled')"
+        kind: must-match
+        pattern: "publicNetworkAccess:\\s*'Disabled'"
