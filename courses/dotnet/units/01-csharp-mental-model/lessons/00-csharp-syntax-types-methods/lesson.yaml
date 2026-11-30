@@ -1,0 +1,40 @@
+id: 00-csharp-syntax-types-methods
+unitId: 01-csharp-mental-model
+trackId: dotnet
+kind: lesson
+exerciseKind: dotnet-code
+title:
+  en: "C# Building Blocks: Variables, Types, Methods & String Interpolation"
+  pt-br: "Fundamentos de C#: Variáveis, Tipos, Métodos e Interpolação de Strings"
+summary:
+  en: "Learn core C# syntax from scratch — namespaces, variables, decimal vs double, string interpolation, methods, and control flow — before touching bugs."
+  pt-br: "Aprenda a sintaxe base de C# do zero — namespaces, variáveis, decimal vs double, interpolação de strings, métodos e fluxo de controle — antes de corrigir bugs."
+estimatedMinutes: 14
+docLinks:
+  - title:
+      en: "A tour of C# (Microsoft Learn)"
+      pt-br: "Tour pela linguagem C# (Microsoft Learn)"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/
+  - title:
+      en: "Built-in numeric types (C# reference)"
+      pt-br: "Tipos numéricos internos (Referência C#)"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/floating-point-numeric-types
+  - title:
+      en: "String interpolation ($\"...\") in C#"
+      pt-br: "Interpolação de strings ($\"...\") em C#"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/tutorials/string-interpolation
+hints:
+  - en: "In `FormatInvoiceLine`, multiply `unitPrice * quantity` into a `decimal total`, then use `FormattableString.Invariant($\"{sku.Trim().ToUpperInvariant()} x{quantity} = ${total:0.00}\")` so formatting uses `.` regardless of OS locale."
+    pt-br: "Em `FormatInvoiceLine`, multiplique `unitPrice * quantity` em um `decimal total` e use `FormattableString.Invariant($\"{sku.Trim().ToUpperInvariant()} x{quantity} = ${total:0.00}\")` para manter `.` independente da cultura do SO."
+  - en: "In `ApplyVolumeDiscount`, remember decimal literals need the `m` suffix: `0.15m` (15%) and `0.10m` (10%). Use `Math.Round(result, 2, MidpointRounding.AwayFromZero)`."
+    pt-br: "Em `ApplyVolumeDiscount`, lembre que literais `decimal` exigem o sufixo `m`: `0.15m` (15%) e `0.10m` (10%). Use `Math.Round(result, 2, MidpointRounding.AwayFromZero)`."
+concepts:
+  - csharp-syntax-basics
+  - decimal-money-arithmetic
+  - string-interpolation
+  - methods-and-control-flow
+dotnet:
+  useAspNetCore: false
+  editableFiles:
+    - InvoiceFormatter.cs
+  entryFile: InvoiceFormatter.cs

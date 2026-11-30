@@ -54,7 +54,7 @@ scenario:
 const unitYamlPath = path.join(unitDir, 'unit.yaml');
 const existingUnitYaml = fs.readFileSync(unitYamlPath, 'utf8');
 const appendedLesson = `  - id: 06-notebook-generated-drill
-    order: 6
+    order: 7
     kind: lesson
     exerciseKind: scenario
     estimatedMinutes: 6

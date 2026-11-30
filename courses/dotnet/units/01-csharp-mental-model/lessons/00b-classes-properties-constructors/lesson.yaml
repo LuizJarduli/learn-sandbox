@@ -1,0 +1,40 @@
+id: 00b-classes-properties-constructors
+unitId: 01-csharp-mental-model
+trackId: dotnet
+kind: lesson
+exerciseKind: dotnet-code
+title:
+  en: "Classes, Properties, Constructors & Interfaces"
+  pt-br: "Classes, Propriedades, Construtores e Interfaces"
+summary:
+  en: "Master C# object modeling from first principles: classes, auto-properties ({ get; private set; }), constructors, guard clauses, and interfaces."
+  pt-br: "Domine modelagem de objetos em C# do zero: classes, auto-properties ({ get; private set; }), construtores, guard clauses e interfaces."
+estimatedMinutes: 14
+docLinks:
+  - title:
+      en: "Classes and objects in C#"
+      pt-br: "Classes e objetos em C#"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/classes
+  - title:
+      en: "Properties (C# Programming Guide)"
+      pt-br: "Propriedades (Guia de Programação C#)"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/programming-guide/classes-and-structs/properties
+  - title:
+      en: "Interfaces in C#"
+      pt-br: "Interfaces em C#"
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/interfaces
+hints:
+  - en: "In the constructor, validate `string.IsNullOrWhiteSpace(owner)` (throw `ArgumentException`) and `initialBalance < 0` (throw `ArgumentOutOfRangeException`)."
+    pt-br: "No construtor, valide `string.IsNullOrWhiteSpace(owner)` (lance `ArgumentException`) e `initialBalance < 0` (lance `ArgumentOutOfRangeException`)."
+  - en: "Keep `public decimal Balance { get; private set; }` so external callers can read `Balance` but only `Deposit` and `TryWithdraw` can mutate it."
+    pt-br: "Mantenha `public decimal Balance { get; private set; }` para que chamadores externos apenas leiam `Balance`, enquanto só `Deposit` e `TryWithdraw` alteram o valor."
+concepts:
+  - classes-and-constructors
+  - properties-and-encapsulation
+  - interfaces-and-contracts
+  - guard-clauses
+dotnet:
+  useAspNetCore: false
+  editableFiles:
+    - BankAccount.cs
+  entryFile: BankAccount.cs

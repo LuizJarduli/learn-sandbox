@@ -44,7 +44,7 @@ test.beforeAll(async () => {
     stdio: 'pipe',
   });
 
-  webProc = spawn('npx', ['vite', '--port', '5179', '--strictPort'], {
+  webProc = spawn('npx', ['vite', '--port', '5179', '--strictPort', '--bypass-lock'], {
     cwd: repoRoot,
     env: {
       ...process.env,

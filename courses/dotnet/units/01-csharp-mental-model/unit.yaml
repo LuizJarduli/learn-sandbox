@@ -4,17 +4,47 @@ order: 1
 tier: foundations
 status: ready
 title:
-  en: "C# & .NET Mental Model (for JS/TS Devs)"
-  pt-br: "Modelo Mental de C# & .NET (para Devs JS/TS)"
+  en: "C# Fundamentals & .NET Mental Model"
+  pt-br: "Fundamentos de C# & Modelo Mental .NET"
 summary:
-  en: "Master the .NET 10 SDK, value vs reference semantics, Nullable Reference Types, records, pattern matching, and LINQ pipelines."
-  pt-br: "Domine o SDK .NET 10, semântica de valor vs referência, Nullable Reference Types, records, pattern matching e pipelines LINQ."
+  en: "Learn C# syntax from scratch (types, methods, classes, interfaces), then master .csproj/CLR, value vs reference semantics, records, pattern matching, and LINQ."
+  pt-br: "Aprenda a sintaxe de C# do zero (tipos, métodos, classes, interfaces) e depois domine .csproj/CLR, semântica de valor vs referência, records, pattern matching e LINQ."
 lessons:
-  - id: 01-sdk-csproj-clr
+  - id: 00-csharp-syntax-types-methods
     order: 1
     kind: lesson
+    exerciseKind: dotnet-code
+    estimatedMinutes: 14
+    title:
+      en: "C# Building Blocks: Variables, Types, Methods & String Interpolation"
+      pt-br: "Fundamentos de C#: Variáveis, Tipos, Métodos e Interpolação de Strings"
+    summary:
+      en: "Learn core C# syntax from scratch — namespaces, variables, decimal vs double, string interpolation, methods, and control flow."
+      pt-br: "Aprenda a sintaxe base de C# do zero — namespaces, variáveis, decimal vs double, interpolação de strings, métodos e fluxo de controle."
+    docUrls:
+      - https://learn.microsoft.com/en-us/dotnet/csharp/tour-of-csharp/
+      - https://learn.microsoft.com/en-us/dotnet/csharp/tutorials/string-interpolation
+    sourceIds: []
+  - id: 00b-classes-properties-constructors
+    order: 2
+    kind: lesson
+    exerciseKind: dotnet-code
+    estimatedMinutes: 14
+    title:
+      en: "Classes, Properties, Constructors & Interfaces"
+      pt-br: "Classes, Propriedades, Construtores e Interfaces"
+    summary:
+      en: "Master C# object modeling from first principles: classes, auto-properties ({ get; private set; }), constructors, guard clauses, and interfaces."
+      pt-br: "Domine modelagem de objetos em C# do zero: classes, auto-properties ({ get; private set; }), construtores, guard clauses e interfaces."
+    docUrls:
+      - https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/classes
+      - https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/interfaces
+    sourceIds: []
+  - id: 01-sdk-csproj-clr
+    order: 3
+    kind: lesson
     exerciseKind: scenario
-    estimatedMinutes: 8
+    estimatedMinutes: 10
     title:
       en: "SDK, .csproj & CLR vs Node.js"
       pt-br: "SDK, .csproj & CLR vs Node.js"
@@ -26,10 +56,10 @@ lessons:
       - https://learn.microsoft.com/en-us/dotnet/core/project-sdk/overview
     sourceIds: []
   - id: 02-value-reference-nullable-types
-    order: 2
+    order: 4
     kind: lesson
     exerciseKind: dotnet-code
-    estimatedMinutes: 12
+    estimatedMinutes: 14
     title:
       en: "Value vs Reference Types & Nullable Reference Types"
       pt-br: "Value vs Reference Types & Nullable Reference Types"
@@ -40,10 +70,10 @@ lessons:
       - https://learn.microsoft.com/en-us/dotnet/csharp/nullable-references
     sourceIds: []
   - id: 03-records-pattern-matching-generics
-    order: 3
+    order: 5
     kind: lesson
     exerciseKind: dotnet-code
-    estimatedMinutes: 12
+    estimatedMinutes: 14
     title:
       en: "Records, Pattern Matching & Generics"
       pt-br: "Records, Pattern Matching & Generics"
@@ -55,10 +85,10 @@ lessons:
       - https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/functional/pattern-matching
     sourceIds: []
   - id: 04-collections-linq-pipelines
-    order: 4
+    order: 6
     kind: lesson
     exerciseKind: dotnet-code
-    estimatedMinutes: 12
+    estimatedMinutes: 14
     title:
       en: "Collections, IEnumerable<T> & Deferred LINQ"
       pt-br: "Coleções, IEnumerable<T> & LINQ Lazy"
@@ -69,10 +99,10 @@ lessons:
       - https://learn.microsoft.com/en-us/dotnet/csharp/linq/
     sourceIds: []
   - id: 05-order-pricing-mini-lab
-    order: 5
+    order: 7
     kind: mini-lab
     exerciseKind: dotnet-code
-    estimatedMinutes: 15
+    estimatedMinutes: 16
     title:
       en: "Mini-Lab: Typed Order-Pricing Domain Pipeline"
       pt-br: "Mini-Lab: Pipeline de Domínio de Preços Tipado"

@@ -289,7 +289,7 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
 
       <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <article
-          className="border-b p-5 lg:border-b-0 lg:border-r space-y-6"
+          className="border-b p-5 lg:h-[calc(100vh-49px)] lg:overflow-y-auto lg:border-b-0 lg:border-r space-y-6"
           style={{ borderColor: 'var(--border-hairline)' }}
         >
           <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -386,7 +386,10 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
           ) : null}
         </article>
 
-        <section className="flex min-w-0 flex-col" style={{ backgroundColor: 'var(--bg-canvas)' }}>
+        <section
+          className="flex min-w-0 flex-col lg:h-[calc(100vh-49px)] lg:overflow-y-auto"
+          style={{ backgroundColor: 'var(--bg-canvas)' }}
+        >
           {lesson.manifest.exerciseKind === 'scenario' && lesson.manifest.scenario ? (
             <div className="p-5">
               <ScenarioDrillPanel

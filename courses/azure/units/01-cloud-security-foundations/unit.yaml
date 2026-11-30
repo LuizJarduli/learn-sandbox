@@ -53,14 +53,29 @@ lessons:
     docUrls:
       - https://learn.microsoft.com/en-us/azure/private-link/private-endpoint-overview
     sourceIds: []
-  - id: 04-storage-accounts-tiers-bicep
+  - id: 03b-bicep-language-fundamentals
     order: 4
+    kind: lesson
+    exerciseKind: azure-bicep
+    estimatedMinutes: 14
+    title:
+      en: "Bicep Language Fundamentals: Params, Vars, Resources & Outputs"
+      pt-br: "Fundamentos de Bicep: Params, Vars, Resources e Outputs"
+    summary:
+      en: "Learn Azure Bicep syntax from scratch — parameters, decorators, variables, resource declarations, string interpolation, and outputs."
+      pt-br: "Aprenda a sintaxe do Azure Bicep do zero — parâmetros, decoradores, variáveis, declarações de recursos, interpolação e outputs."
+    docUrls:
+      - https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/file
+      - https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/parameters
+    sourceIds: []
+  - id: 04-storage-accounts-tiers-bicep
+    order: 5
     kind: lesson
     exerciseKind: azure-bicep
     estimatedMinutes: 12
     title:
-      en: "Storage Accounts, Redundancy & Bicep Basics"
-      pt-br: "Storage Accounts, Redundância & Bicep Básico"
+      en: "Storage Accounts, Redundancy & Bicep Hardening"
+      pt-br: "Storage Accounts, Redundância & Hardening em Bicep"
     summary:
       en: "Harden an Azure Storage Account in Bicep with TLS 1.2, disabled public blob access, and LRS/ZRS selection."
       pt-br: "Proteja uma Storage Account em Bicep com TLS 1.2, acesso público desabilitado e escolha LRS/ZRS."
@@ -69,7 +84,7 @@ lessons:
       - https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview
     sourceIds: []
   - id: 05-least-privilege-storage-mini-lab
-    order: 5
+    order: 6
     kind: mini-lab
     exerciseKind: azure-bicep
     estimatedMinutes: 15

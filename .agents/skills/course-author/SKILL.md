@@ -33,13 +33,19 @@ courses/<trackId>/
       tests/
 ```
 
-## 2. Authoring Rules & Quality Standards
+## 2. Authoring Rules & "Senior-Teaching-Junior" Pedagogy Standard
 
-1. **Experienced-Dev Fast-Ramp:** Assume strong software engineering intuition (bridge from TypeScript/JS mental models when helpful for `.NET`, focus on trade-offs and least privilege for `Azure`).
-2. **Bilingual Parity (`en` + `pt-br`):** Every Unit, Lesson, Hint, Scenario Question, Explanation, and Assertion needs both `en` and `pt-br`. Keep canonical technical terms (`Middleware`, `LINQ`, `Managed Identity`, `RBAC`, `Bicep`, `Service Bus`) in English.
-3. **Grounded Citations:** Reference real official Microsoft Learn / `.NET` / `Azure` documentation URLs in `docLinks` and list matching Notebook Source IDs in `sourceIds`.
-4. **Target Spaced Review Gaps:** Prioritize concepts appearing in `weakConcepts` passed from SQLite Spaced Review alongside the user's goal.
-5. **Non-Trivial Verification:**
+1. **Teach Fundamentals First (Never Assume Untaught Syntax!):** Write like a senior engineer pairing with a junior developer — introduce syntax, types, keywords, and mental models with clear annotated code examples *before* asking the learner to solve or debug an exercise. Never throw a bug-fix prompt at a learner without first teaching every language feature used in the fix.
+2. **Mandatory 5-Part Lesson Anatomy (`content.en.md` & `content.pt-br.md`, ~75–150 lines):**
+   - **Why This Matters on a Real Team:** 1 crisp paragraph grounding the concept in real production work.
+   - **Syntax & Concept Walkthrough:** Step-by-step explanations, side-by-side comparison tables (e.g., JS/TS → C#, ClickOps → Bicep), and annotated code blocks covering every construct required by the exercise.
+   - **Senior Watch-Out (Production Gotcha):** Markdown blockquote (`>`) calling out the #1 PR-review mistake with concrete `❌ Avoid` vs `✅ Prefer` snippets.
+   - **Guided Tour of the Starter Workspace:** Briefly explain the starter files and what the tests/checks verify.
+   - **Your Guided Mission:** Clear numbered steps to complete the exercise.
+3. **Bilingual Parity (`en` + `pt-br`):** Every Unit, Lesson, Hint, Scenario Question, Explanation, and Assertion needs both `en` and natural Brazilian Portuguese (`pt-br`). Keep canonical technical terms (`Middleware`, `LINQ`, `Managed Identity`, `RBAC`, `Bicep`, `Service Bus`) in English.
+4. **Grounded Citations:** Reference real official Microsoft Learn / `.NET` / `Azure` documentation URLs in `docLinks` and list matching Notebook Source IDs in `sourceIds`.
+5. **Target Spaced Review Gaps:** Prioritize concepts appearing in `weakConcepts` passed from SQLite Spaced Review alongside the user's goal.
+6. **Non-Trivial Verification:**
    - For `dotnet-code`: `starter/` MUST fail `dotnet test` and `solution/` MUST pass 100% of xUnit tests in `tests/`.
    - For `azure-bicep`: `starter/` MUST fail assertions and `solution/` MUST pass `az bicep build` + all `must-match` / `must-not-match` assertions.
    - For `scenario`: include concrete trade-offs and clear explanations for every option.

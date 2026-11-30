@@ -1,0 +1,64 @@
+id: 03b-bicep-language-fundamentals
+unitId: 01-cloud-security-foundations
+trackId: azure
+kind: lesson
+exerciseKind: azure-bicep
+title:
+  en: "Bicep Language Fundamentals: Params, Vars, Resources & Outputs"
+  pt-br: "Fundamentos de Bicep: Params, Vars, Resources e Outputs"
+summary:
+  en: "Learn Azure Bicep syntax from scratch — parameters, decorators, variables, resource declarations, string interpolation, and outputs."
+  pt-br: "Aprenda a sintaxe do Azure Bicep do zero — parâmetros, decoradores, variáveis, declarações de recursos, interpolação e outputs."
+estimatedMinutes: 14
+docLinks:
+  - title:
+      en: "Understand the structure and syntax of Bicep files"
+      pt-br: "Entenda a estrutura e a sintaxe de arquivos Bicep"
+    url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/file
+  - title:
+      en: "Parameters in Bicep"
+      pt-br: "Parâmetros em Bicep"
+    url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/parameters
+  - title:
+      en: "Outputs in Bicep"
+      pt-br: "Outputs em Bicep"
+    url: https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/outputs
+hints:
+  - en: "Decorate `param environmentName string` with `@allowed(['dev', 'prod'])` on the line directly above it."
+    pt-br: "Adicione o decorador `@allowed(['dev', 'prod'])` na linha imediatamente acima de `param environmentName string`."
+  - en: "Declare `var storageName = 'st${environmentName}learn01'` and `output storageId string = storage.id` at the bottom."
+    pt-br: "Declare `var storageName = 'st${environmentName}learn01'` e `output storageId string = storage.id` no final."
+concepts:
+  - bicep-syntax-fundamentals
+  - bicep-params-and-decorators
+  - bicep-resource-anatomy
+  - bicep-outputs
+azureBicep:
+  editableFiles:
+    - main.bicep
+  entryFile: main.bicep
+  assertions:
+    - id: allowed-env-decorator
+      description:
+        en: "Restrict environmentName with @allowed(['dev', 'prod'])"
+        pt-br: "Restringir environmentName com @allowed(['dev', 'prod'])"
+      kind: must-match
+      pattern: "@allowed\\(\\s*\\[\\s*'dev'\\s*,\\s*'prod'\\s*\\]\\s*\\)"
+    - id: var-interpolation
+      description:
+        en: "Compute var storageName using string interpolation with environmentName"
+        pt-br: "Calcular var storageName usando interpolação de string com environmentName"
+      kind: must-match
+      pattern: "var\\s+storageName\\s*=\\s*'[^']*\\$\\{environmentName\\}[^']*'"
+    - id: resource-uses-var
+      description:
+        en: "Reference storageName in the storage resource name property"
+        pt-br: "Referenciar storageName na propriedade name do recurso storage"
+      kind: must-match
+      pattern: "name:\\s*storageName"
+    - id: output-storage-id
+      description:
+        en: "Expose output storageId string = storage.id"
+        pt-br: "Expor output storageId string = storage.id"
+      kind: must-match
+      pattern: "output\\s+storageId\\s+string\\s*=\\s*storage\\.id"
