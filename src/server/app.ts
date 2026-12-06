@@ -14,6 +14,11 @@ import {
   ScenarioSubmitRequestSchema,
 } from '../shared/lesson-schema.js';
 import {
+  LspPositionRequestSchema,
+  LspSessionOpenRequestSchema,
+  LspSyncRequestSchema,
+} from '../shared/lsp-schema.js';
+import {
   CreateSourceRequestSchema,
   ExpandRoadmapRequestSchema,
   type ExpansionJobSummary,
@@ -26,6 +31,7 @@ import { runDotnetExercise } from './dotnet-runner.js';
 import { findQuestionByRef, loadExamDiskBundle } from './exam-loader.js';
 import { ExpansionManager } from './expansion-manager.js';
 import { loadLessonDiskBundle } from './lesson-loader.js';
+import { LspManager } from './lsp-manager.js';
 import { addNotebookSource, getNotebookOverview } from './notebook-service.js';
 import { evaluateScenario } from './scenario-runner.js';
 import { UnsafePathError } from './security.js';
@@ -39,6 +45,7 @@ export interface AppDependencies {
   agyBin?: string;
   probeTools?: () => Promise<ToolHealthReport>;
   azureExecFn?: AzureExecFn;
+  lspManager?: LspManager;
 }
 
 export function createApp({
@@ -48,6 +55,7 @@ export function createApp({
   agyBin,
   probeTools = () => probeLocalTools(),
   azureExecFn,
+  lspManager = new LspManager({ coursesDir }),
 }: AppDependencies): Hono {
   const app = new Hono();
   const expansionManager = new ExpansionManager({
@@ -95,6 +103,7 @@ export function createApp({
     return c.json({
       manifest: bundle.manifest,
       markdown: bundle.markdown,
+      reference: bundle.reference,
       starterFiles: bundle.starterFiles,
       solutionFiles: bundle.solutionFiles,
       savedDrafts,
@@ -522,6 +531,54 @@ export function createApp({
     const { jobId } = c.req.param();
     const job = await expansionManager.rollbackJob(jobId);
     return c.json({ job });
+  });
+
+  app.post('/api/lsp/session', async (c) => {
+    const body = await c.req.json();
+    const parsed = LspSessionOpenRequestSchema.parse(body);
+    const session = await lspManager.openSession(parsed);
+    return c.json(session);
+  });
+
+  app.get('/api/lsp/session/:sessionId', (c) => {
+    const { sessionId } = c.req.param();
+    return c.json(lspManager.getSessionStatus(sessionId));
+  });
+
+  app.post('/api/lsp/session/:sessionId/sync', async (c) => {
+    const { sessionId } = c.req.param();
+    const body = await c.req.json();
+    const parsed = LspSyncRequestSchema.parse(body);
+    const synced = await lspManager.syncDocument(sessionId, parsed);
+    return c.json(synced);
+  });
+
+  app.post('/api/lsp/session/:sessionId/complete', async (c) => {
+    const { sessionId } = c.req.param();
+    const body = await c.req.json();
+    const parsed = LspPositionRequestSchema.parse(body);
+    const result = await lspManager.complete(sessionId, parsed);
+    return c.json(result);
+  });
+
+  app.post('/api/lsp/session/:sessionId/hover', async (c) => {
+    const { sessionId } = c.req.param();
+    const body = await c.req.json();
+    const parsed = LspPositionRequestSchema.parse(body);
+    const result = await lspManager.hover(sessionId, parsed);
+    return c.json(result);
+  });
+
+  app.get('/api/lsp/session/:sessionId/diagnostics', (c) => {
+    const { sessionId } = c.req.param();
+    const filePath = c.req.query('filePath') ?? '';
+    return c.json(lspManager.getDiagnostics(sessionId, filePath));
+  });
+
+  app.delete('/api/lsp/session/:sessionId', async (c) => {
+    const { sessionId } = c.req.param();
+    await lspManager.closeSession(sessionId);
+    return c.json({ closed: true });
   });
 
   return app;

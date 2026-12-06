@@ -1,18 +1,20 @@
-import { execFile } from 'node:child_process';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { promisify } from 'node:util';
 import type {
   CompilerDiagnostic,
   DotnetExerciseConfig,
   DotnetRunResult,
   TestCaseResult,
 } from '../shared/lesson-schema.js';
-import { resolveSafeChildPath, UnsafePathError } from './security.js';
+import {
+  execDotnet,
+  MAX_DOTNET_OUTPUT_BYTES,
+  materializeDotnetWorkspace,
+  restoreDotnetWorkspace,
+} from './dotnet-workspace.js';
+import { UnsafePathError } from './security.js';
 
-const execFileAsync = promisify(execFile);
-const MAX_OUTPUT_BYTES = 512 * 1024;
 const DEFAULT_TIMEOUT_MS = 30_000;
 
 export interface DotnetRunnerOptions {
@@ -23,27 +25,6 @@ export interface DotnetRunnerOptions {
   timeoutMs?: number;
   nugetCacheDir?: string;
   globalJsonPath?: string;
-}
-
-function buildCsproj(useAspNetCore: boolean): string {
-  const frameworkRef = useAspNetCore
-    ? '  <ItemGroup>\n    <FrameworkReference Include="Microsoft.AspNetCore.App" />\n  </ItemGroup>\n'
-    : '';
-
-  return `<Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <Nullable>enable</Nullable>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <IsPackable>false</IsPackable>
-  </PropertyGroup>
-${frameworkRef}  <ItemGroup>
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
-    <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
-  </ItemGroup>
-</Project>
-`;
 }
 
 export function parseDotnetOutput(rawOutput: string, workspaceDir?: string): {
@@ -147,74 +128,6 @@ export function parseDotnetOutput(rawOutput: string, workspaceDir?: string): {
   };
 }
 
-async function directoryExists(targetPath: string): Promise<boolean> {
-  try {
-    const stat = await fs.stat(targetPath);
-    return stat.isDirectory();
-  } catch {
-    return false;
-  }
-}
-
-async function resolveNugetSources(customCacheDir?: string): Promise<string[]> {
-  const candidates = [
-    customCacheDir,
-    path.resolve(process.cwd(), '.learn-sandbox', 'nuget-cache'),
-    path.join(os.homedir(), '.nuget', 'packages'),
-  ].filter((entry): entry is string => Boolean(entry));
-
-  const existing: string[] = [];
-  for (const dir of candidates) {
-    if (await directoryExists(dir)) {
-      existing.push(dir);
-    }
-  }
-  return existing;
-}
-
-async function execDotnet(
-  args: string[],
-  cwd: string,
-  timeoutMs: number,
-): Promise<{ stdout: string; stderr: string; exitCode: number; timedOut: boolean }> {
-  const startedAt = Date.now();
-  try {
-    const { stdout, stderr } = await execFileAsync('dotnet', args, {
-      cwd,
-      timeout: timeoutMs,
-      maxBuffer: MAX_OUTPUT_BYTES,
-      env: {
-        ...process.env,
-        DOTNET_CLI_TELEMETRY_OPTOUT: '1',
-        DOTNET_NOLOGO: '1',
-        MSBUILDDISABLENODEREUSE: '1',
-      },
-    });
-    return { stdout, stderr, exitCode: 0, timedOut: false };
-  } catch (error) {
-    const execErr = error as {
-      stdout?: string;
-      stderr?: string;
-      code?: number | string;
-      killed?: boolean;
-      signal?: string;
-    };
-    const elapsed = Date.now() - startedAt;
-    const timedOut =
-      Boolean(execErr.killed) ||
-      execErr.signal === 'SIGTERM' ||
-      execErr.code === 'ETIMEDOUT' ||
-      execErr.code === 143 ||
-      elapsed >= timeoutMs;
-    return {
-      stdout: execErr.stdout ?? '',
-      stderr: execErr.stderr ?? '',
-      exitCode: typeof execErr.code === 'number' ? execErr.code : 1,
-      timedOut,
-    };
-  }
-}
-
 export async function runDotnetExercise(options: DotnetRunnerOptions): Promise<DotnetRunResult> {
   const {
     config,
@@ -237,57 +150,21 @@ export async function runDotnetExercise(options: DotnetRunnerOptions): Promise<D
   const startedAt = Date.now();
 
   try {
-    try {
-      const globalJson = await fs.readFile(globalJsonPath, 'utf8');
-      await fs.writeFile(path.join(workspaceDir, 'global.json'), globalJson, 'utf8');
-    } catch {
-      // Proceed with default SDK resolution if global.json is absent in custom test fixtures.
-    }
+    await materializeDotnetWorkspace(workspaceDir, {
+      config,
+      starterFiles,
+      testFiles,
+      submittedFiles,
+      globalJsonPath,
+    });
 
-    await fs.writeFile(
-      path.join(workspaceDir, 'SandboxExercise.csproj'),
-      buildCsproj(config.useAspNetCore),
-      'utf8',
-    );
-
-    const mergedEditable: Record<string, string> = { ...starterFiles, ...submittedFiles };
-    for (const [relPath, content] of Object.entries(mergedEditable)) {
-      const target = resolveSafeChildPath(workspaceDir, relPath);
-      await fs.mkdir(path.dirname(target), { recursive: true });
-      await fs.writeFile(target, content, 'utf8');
-    }
-
-    for (const [relPath, content] of Object.entries(testFiles)) {
-      const target = resolveSafeChildPath(workspaceDir, 'tests', relPath);
-      await fs.mkdir(path.dirname(target), { recursive: true });
-      await fs.writeFile(target, content, 'utf8');
-    }
-
-    const sources = await resolveNugetSources(nugetCacheDir);
-    const restoreArgs = ['restore', 'SandboxExercise.csproj', '--nologo', '--verbosity', 'quiet'];
-    if (sources.length > 0) {
-      for (const source of sources) {
-        restoreArgs.push('--source', source);
-      }
-      restoreArgs.push('--ignore-failed-sources');
-    }
-
-    let restoreResult = await execDotnet(restoreArgs, workspaceDir, timeoutMs);
-    // Retry once against default NuGet config if an offline local cache lacks a newly added package.
-    if (restoreResult.exitCode !== 0 && !restoreResult.timedOut && sources.length > 0) {
-      restoreResult = await execDotnet(
-        ['restore', 'SandboxExercise.csproj', '--nologo', '--verbosity', 'quiet'],
-        workspaceDir,
-        timeoutMs,
-      );
-    }
+    const restoreResult = await restoreDotnetWorkspace(workspaceDir, nugetCacheDir, timeoutMs);
 
     if (restoreResult.timedOut) {
-      const durationMs = Date.now() - startedAt;
       return {
         passed: false,
         timedOut: true,
-        durationMs,
+        durationMs: Date.now() - startedAt,
         passedCount: 0,
         failedCount: 0,
         totalCount: 0,
@@ -331,7 +208,7 @@ export async function runDotnetExercise(options: DotnetRunnerOptions): Promise<D
 
     const combinedOutput = `${restoreResult.stdout}\n${restoreResult.stderr}\n${testResult.stdout}\n${testResult.stderr}`
       .trim()
-      .slice(0, MAX_OUTPUT_BYTES);
+      .slice(0, MAX_DOTNET_OUTPUT_BYTES);
     const parsed = parseDotnetOutput(combinedOutput, workspaceDir);
     const hasCompilerError = parsed.diagnostics.some((item) => item.severity === 'error');
     const passed =

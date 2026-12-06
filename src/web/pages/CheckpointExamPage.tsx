@@ -18,6 +18,8 @@ import type { AzureBicepRunResult, DotnetRunResult } from '../../shared/lesson-s
 import { AzureConsolePanel } from '../components/AzureConsolePanel.js';
 import { DarculaCodeEditor } from '../components/DarculaCodeEditor.js';
 import { RunConsolePanel } from '../components/RunConsolePanel.js';
+import { resolveEditorDiagnostics } from '../editor/merge-diagnostics.js';
+import { useLspSession } from '../hooks/useLspSession.js';
 import type { StudioState } from '../hooks/useStudioState.js';
 import { getMessages } from '../i18n/messages.js';
 
@@ -49,6 +51,14 @@ export function CheckpointExamPage({ studio }: CheckpointExamPageProps) {
   const locale = studio.progress?.preferences.locale ?? 'en';
   const theme = studio.progress?.preferences.theme ?? 'darcula';
   const messages = getMessages(locale);
+
+  const lsp = useLspSession({
+    enabled: Boolean(exam),
+    kind: 'exam',
+    trackId,
+    unitId,
+    files,
+  });
 
   useEffect(() => {
     if (!trackId || !unitId) return;
@@ -228,6 +238,15 @@ export function CheckpointExamPage({ studio }: CheckpointExamPageProps) {
     manifest.liveChallenge.azureBicep?.editableFiles ??
     Object.keys(files);
   const allAnswered = manifest.questions.every((q) => Boolean(answers[q.id]));
+  const dotnetChallengeResult =
+    result?.liveChallengeKind === 'dotnet-code'
+      ? (result.liveChallengeResult as DotnetRunResult)
+      : null;
+  const activeDiagnostics = resolveEditorDiagnostics(
+    activeFile,
+    lsp.diagnosticsByFile[activeFile],
+    dotnetChallengeResult,
+  );
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -437,8 +456,12 @@ export function CheckpointExamPage({ studio }: CheckpointExamPageProps) {
                   <button
                     type="button"
                     onClick={() => {
-                      setFiles({ ...exam.starterFiles });
+                      const starter = { ...exam.starterFiles };
+                      setFiles(starter);
                       setResult(null);
+                      if (activeFile && starter[activeFile] !== undefined) {
+                        lsp.syncFile(activeFile, starter[activeFile]);
+                      }
                     }}
                     className="ide-focus inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs"
                     style={{
@@ -453,7 +476,13 @@ export function CheckpointExamPage({ studio }: CheckpointExamPageProps) {
 
                   <button
                     type="button"
-                    onClick={() => setFiles({ ...exam.starterFiles, ...exam.solutionFiles })}
+                    onClick={() => {
+                      const revealed = { ...exam.starterFiles, ...exam.solutionFiles };
+                      setFiles(revealed);
+                      if (activeFile && revealed[activeFile] !== undefined) {
+                        lsp.syncFile(activeFile, revealed[activeFile]);
+                      }
+                    }}
                     className="ide-focus inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs"
                     style={{
                       backgroundColor: 'var(--bg-elevated)',
@@ -486,12 +515,27 @@ export function CheckpointExamPage({ studio }: CheckpointExamPageProps) {
                 theme={theme}
                 language={isAzure ? 'bicep' : 'csharp'}
                 ariaLabel={`Exam editor for ${activeFile}`}
-                onChange={(nextValue) =>
+                filePath={activeFile}
+                workspaceFiles={files}
+                lspStatus={lsp.status}
+                lspServerName={lsp.serverName}
+                lspInstallHint={lsp.installHint}
+                diagnostics={activeDiagnostics}
+                onRequestCompletions={lsp.requestCompletions}
+                onRequestHover={lsp.requestHover}
+                statusMessages={{
+                  lspReadyPrefix: messages.lspReadyPrefix,
+                  lspWarmingLabel: messages.lspWarmingLabel,
+                  lspFallbackLabel: messages.lspFallbackLabel,
+                  intellisenseShortcutHint: messages.intellisenseShortcutHint,
+                }}
+                onChange={(nextValue) => {
                   setFiles((prev) => ({
                     ...prev,
                     [activeFile]: nextValue,
-                  }))
-                }
+                  }));
+                  lsp.syncFile(activeFile, nextValue);
+                }}
               />
 
               {isAzure ? (

@@ -66,6 +66,10 @@ export async function validateCoursesDir(
               errors.push(`Lesson ${label} has empty bilingual markdown`);
               continue;
             }
+            if (bundle.reference && (!bundle.reference.en.trim() || !bundle.reference['pt-br'].trim())) {
+              errors.push(`Lesson ${label} has empty bilingual reference markdown`);
+              continue;
+            }
 
             if (bundle.manifest.exerciseKind === 'dotnet-code') {
               if (!bundle.manifest.dotnet) {

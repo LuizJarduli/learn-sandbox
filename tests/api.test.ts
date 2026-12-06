@@ -44,6 +44,8 @@ describe('Hono API contracts', () => {
     const bicep = data.tools.find((tool) => tool.name === 'azBicep');
     expect(bicep?.available).toBe(false);
     expect(bicep?.installHint).toBe('az bicep install');
+    expect(data.tools.some((tool) => tool.name === 'csharpLs')).toBe(true);
+    expect(data.tools.some((tool) => tool.name === 'bicepLs')).toBe(true);
     store.close();
   });
 

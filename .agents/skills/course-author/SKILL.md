@@ -20,9 +20,11 @@ courses/<trackId>/
   units/<unitId>/
     unit.yaml                # Tier, status (ready | planned), certification, ordered lessons, checkpoint
     lessons/<lessonId>/
-      lesson.yaml            # Exercise metadata, docLinks, hints, concepts, sourceIds
+      lesson.yaml            # Exercise metadata, hints, concepts, sourceIds, optional docLinks provenance
       content.en.md          # English lesson prose
       content.pt-br.md       # Portuguese (Brazil) lesson prose
+      reference.en.md        # Self-contained official-doc digest & copyable API reference (EN)
+      reference.pt-br.md     # Self-contained official-doc digest & copyable API reference (pt-BR)
       starter/               # Initial broken/incomplete code (MUST fail checks)
       solution/              # Reference solution (MUST pass all checks)
       tests/                 # xUnit tests for dotnet-code lessons
@@ -43,7 +45,7 @@ courses/<trackId>/
    - **Guided Tour of the Starter Workspace:** Briefly explain the starter files and what the tests/checks verify.
    - **Your Guided Mission:** Clear numbered steps to complete the exercise.
 3. **Bilingual Parity (`en` + `pt-br`):** Every Unit, Lesson, Hint, Scenario Question, Explanation, and Assertion needs both `en` and natural Brazilian Portuguese (`pt-br`). Keep canonical technical terms (`Middleware`, `LINQ`, `Managed Identity`, `RBAC`, `Bicep`, `Service Bus`) in English.
-4. **Grounded Citations:** Reference real official Microsoft Learn / `.NET` / `Azure` documentation URLs in `docLinks` and list matching Notebook Source IDs in `sourceIds`.
+4. **Self-Contained Reference Sheets (Zero External-Link Homework):** The learner does not click external documentation links during a study session. Every authored Lesson and Mini-Lab MUST ship bilingual `reference.en.md` and `reference.pt-br.md` packed with copy-pasteable official-doc-grade API signatures, syntax tables, Bicep resource schemas, and common gotchas (without spoiling the verbatim exercise answer), so everything needed is consultable inside the **Docs & Reference** tab and **Centered Reference Modal**. Keep `docLinks` in `lesson.yaml` as optional provenance metadata and list matching Notebook Source IDs in `sourceIds`.
 5. **Target Spaced Review Gaps:** Prioritize concepts appearing in `weakConcepts` passed from SQLite Spaced Review alongside the user's goal.
 6. **Non-Trivial Verification:**
    - For `dotnet-code`: `starter/` MUST fail `dotnet test` and `solution/` MUST pass 100% of xUnit tests in `tests/`.

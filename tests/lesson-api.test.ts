@@ -29,10 +29,13 @@ describe('Lesson & Runner API routes', () => {
     );
     expect(getRes.status).toBe(200);
     const detail = (await getRes.json()) as {
+      reference: { en: string; 'pt-br': string } | null;
       starterFiles: Record<string, string>;
       solutionFiles: Record<string, string>;
       savedDrafts: Record<string, string>;
     };
+    expect(detail.reference?.en.trim().length).toBeGreaterThan(20);
+    expect(detail.reference?.['pt-br'].trim().length).toBeGreaterThan(20);
     expect(detail.starterFiles['ProfileNormalizer.cs']).toContain('AddCentsInPlace');
     expect(detail.solutionFiles['ProfileNormalizer.cs']).toContain('new WalletBalance');
 

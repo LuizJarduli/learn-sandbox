@@ -84,7 +84,7 @@ export function buildExpansionPrompt(input: {
     weakLines,
     ``,
     `Requirements:`,
-    `1. Update or add ready Units/Lessons inside ${stagingTrackDir} (including unit.yaml, track.yaml unitIds if adding a Unit, lesson.yaml, content.en.md, content.pt-br.md, and starter/solution/tests when coding or Bicep applies).`,
+    `1. Update or add ready Units/Lessons inside ${stagingTrackDir} (including unit.yaml, track.yaml unitIds if adding a Unit, lesson.yaml, content.en.md, content.pt-br.md, reference.en.md, reference.pt-br.md with self-contained official-doc digests and copyable snippets so the learner never needs external links, and starter/solution/tests when coding or Bicep applies).`,
     `2. Ensure starter/ fails and solution/ passes all checks.`,
     `3. Keep canonical technical terms in English across both en and pt-br prose.`,
   ].join('\n');

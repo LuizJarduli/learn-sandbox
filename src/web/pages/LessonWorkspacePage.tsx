@@ -1,25 +1,29 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   CheckCircle2,
   ExternalLink,
   Eye,
   Languages,
   Lightbulb,
+  Maximize2,
   Moon,
   Play,
   RotateCcw,
   Sun,
 } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
 import { Link, useParams } from 'react-router-dom';
-import remarkGfm from 'remark-gfm';
 import { AzureConsolePanel } from '../components/AzureConsolePanel.js';
 import { DarculaCodeEditor } from '../components/DarculaCodeEditor.js';
+import { MarkdownContent } from '../components/MarkdownContent.js';
+import { ReferenceModal } from '../components/ReferenceModal.js';
 import { RunConsolePanel } from '../components/RunConsolePanel.js';
 import { ScenarioDrillPanel } from '../components/ScenarioDrillPanel.js';
+import { resolveEditorDiagnostics } from '../editor/merge-diagnostics.js';
 import { useLessonWorkspace } from '../hooks/useLessonWorkspace.js';
+import { useLspSession } from '../hooks/useLspSession.js';
 import type { StudioState } from '../hooks/useStudioState.js';
 import { getMessages } from '../i18n/messages.js';
 
@@ -35,12 +39,32 @@ interface LessonLinkTarget {
 export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
   const { trackId, unitId, lessonId } = useParams();
   const [revealedHintsCount, setRevealedHintsCount] = useState(0);
+  const [leftPaneTab, setLeftPaneTab] = useState<'lesson' | 'reference'>('lesson');
+  const [referenceModalOpen, setReferenceModalOpen] = useState(false);
 
   const locale = studio.progress?.preferences.locale ?? 'en';
   const theme = studio.progress?.preferences.theme ?? 'darcula';
   const messages = getMessages(locale);
 
   const workspace = useLessonWorkspace(trackId, unitId, lessonId, studio.refreshOverview);
+
+  const isCodeLesson = Boolean(
+    workspace.lesson && workspace.lesson.manifest.exerciseKind !== 'scenario',
+  );
+  const lsp = useLspSession({
+    enabled: isCodeLesson,
+    kind: 'lesson',
+    trackId,
+    unitId,
+    lessonId,
+    files: workspace.files,
+  });
+
+  useEffect(() => {
+    setRevealedHintsCount(0);
+    setLeftPaneTab('lesson');
+    setReferenceModalOpen(false);
+  }, [trackId, unitId, lessonId]);
 
   const { prevLesson, nextLesson, fallbackSummary } = useMemo(() => {
     const track = studio.activeTrack;
@@ -73,6 +97,8 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
 
   const handleLessonNavReset = () => {
     setRevealedHintsCount(0);
+    setLeftPaneTab('lesson');
+    setReferenceModalOpen(false);
   };
 
   const renderTopBar = () => (
@@ -98,7 +124,10 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
             <span>{messages.backToStudio}</span>
           </Link>
 
-          <div className="font-mono-ide hidden sm:flex items-center gap-1.5 truncate text-xs" style={{ color: 'var(--text-muted)' }}>
+          <div
+            className="font-mono-ide hidden sm:flex items-center gap-1.5 truncate text-xs"
+            style={{ color: 'var(--text-muted)' }}
+          >
             <span>{trackId}</span>
             <span>/</span>
             <span>{unitId}</span>
@@ -195,7 +224,10 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
     return (
       <div className="min-h-screen">
         {renderTopBar()}
-        <div className="flex items-center justify-center py-20 font-mono-ide text-sm" style={{ color: 'var(--text-muted)' }}>
+        <div
+          className="flex items-center justify-center py-20 font-mono-ide text-sm"
+          style={{ color: 'var(--text-muted)' }}
+        >
           {messages.loadingLabel}
         </div>
       </div>
@@ -282,6 +314,12 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
     Object.keys(workspace.files);
   const hints = lesson.manifest.hints;
   const isRunningCode = isAzureBicep ? workspace.runningAzure : workspace.runningDotnet;
+  const referenceMarkdown = lesson.reference ? lesson.reference[locale] : null;
+  const activeDiagnostics = resolveEditorDiagnostics(
+    workspace.activeFile,
+    lsp.diagnosticsByFile[workspace.activeFile],
+    workspace.dotnetResult,
+  );
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -289,101 +327,208 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
 
       <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <article
-          className="border-b p-5 lg:h-[calc(100vh-49px)] lg:overflow-y-auto lg:border-b-0 lg:border-r space-y-6"
+          className="border-b lg:flex lg:h-[calc(100vh-49px)] lg:flex-col lg:border-b-0 lg:border-r"
           style={{ borderColor: 'var(--border-hairline)' }}
         >
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <span
-              className="font-mono-ide rounded border px-2 py-0.5 uppercase"
+          {referenceMarkdown ? (
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-2"
               style={{
-                backgroundColor: 'var(--bg-elevated)',
-                borderColor: 'var(--accent-info)',
-                color: 'var(--accent-info)',
+                backgroundColor: 'var(--bg-tool)',
+                borderColor: 'var(--border-hairline)',
               }}
             >
-              {lesson.manifest.kind === 'mini-lab' ? messages.miniLabBadge : messages.lessonBadge}
-            </span>
-            <span className="tabular-telemetry" style={{ color: 'var(--text-muted)' }}>
-              {lesson.manifest.estimatedMinutes} {messages.minutesUnit}
-            </span>
-          </div>
-
-          <div className="lesson-prose">
-            <ReactMarkdown remarkPlugins={[remarkGfm]}>
-              {lesson.markdown[locale]}
-            </ReactMarkdown>
-          </div>
-
-          <section className="ide-card rounded-md p-3.5 space-y-2">
-            <h2 className="font-mono-ide text-xs font-semibold uppercase" style={{ color: 'var(--text-bright)' }}>
-              {messages.officialDocsLabel}
-            </h2>
-            <ul className="space-y-1.5 text-xs">
-              {lesson.manifest.docLinks.map((doc) => (
-                <li key={doc.url}>
-                  <a
-                    href={doc.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="ide-focus inline-flex items-center gap-1.5 underline"
-                    style={{ color: 'var(--accent-info)' }}
-                  >
-                    <span>{doc.title[locale]}</span>
-                    <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          {hints.length > 0 ? (
-            <section className="ide-card rounded-md p-3.5 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5">
-                  <Lightbulb className="h-3.5 w-3.5" style={{ color: 'var(--accent-checkpoint)' }} aria-hidden="true" />
-                  <h2 className="font-mono-ide text-xs font-semibold uppercase" style={{ color: 'var(--accent-checkpoint)' }}>
-                    {messages.hintsLabel} ({revealedHintsCount}/{hints.length})
-                  </h2>
-                </div>
-
-                {revealedHintsCount < hints.length ? (
-                  <button
-                    type="button"
-                    onClick={() => setRevealedHintsCount((count) => Math.min(hints.length, count + 1))}
-                    className="ide-focus rounded border px-2.5 py-1 text-xs font-medium"
-                    style={{
-                      backgroundColor: 'var(--bg-canvas)',
-                      borderColor: 'var(--accent-checkpoint)',
-                      color: 'var(--accent-checkpoint)',
-                    }}
-                  >
-                    {messages.showHintLabel}
-                  </button>
-                ) : null}
+              <div className="flex items-center gap-1" role="tablist" aria-label="Lesson panels">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={leftPaneTab === 'lesson'}
+                  onClick={() => setLeftPaneTab('lesson')}
+                  className="ide-focus font-mono-ide rounded-sm border px-2.5 py-1 text-xs font-medium"
+                  style={{
+                    backgroundColor: leftPaneTab === 'lesson' ? 'var(--bg-canvas)' : 'transparent',
+                    borderColor: leftPaneTab === 'lesson' ? 'var(--accent-primary)' : 'transparent',
+                    color: leftPaneTab === 'lesson' ? 'var(--text-bright)' : 'var(--text-muted)',
+                  }}
+                >
+                  {messages.lessonTabLabel}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={leftPaneTab === 'reference'}
+                  onClick={() => setLeftPaneTab('reference')}
+                  className="ide-focus font-mono-ide inline-flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-xs font-medium"
+                  style={{
+                    backgroundColor: leftPaneTab === 'reference' ? 'var(--bg-canvas)' : 'transparent',
+                    borderColor: leftPaneTab === 'reference' ? 'var(--accent-info)' : 'transparent',
+                    color: leftPaneTab === 'reference' ? 'var(--text-bright)' : 'var(--text-muted)',
+                  }}
+                >
+                  <BookOpen className="h-3 w-3" aria-hidden="true" />
+                  <span>{messages.referenceTabLabel}</span>
+                </button>
               </div>
 
-              {revealedHintsCount > 0 ? (
-                <ol className="space-y-2 text-xs">
-                  {hints.slice(0, revealedHintsCount).map((hint, idx) => (
-                    <li
-                      key={idx}
-                      className="rounded border px-3 py-2 leading-relaxed"
-                      style={{
-                        backgroundColor: 'var(--bg-canvas)',
-                        borderColor: 'var(--border-subtle)',
-                        color: 'var(--text-primary)',
-                      }}
-                    >
-                      <span className="font-mono-ide mr-1.5 font-semibold" style={{ color: 'var(--accent-checkpoint)' }}>
-                        #{idx + 1}
-                      </span>
-                      {hint[locale]}
-                    </li>
-                  ))}
-                </ol>
-              ) : null}
-            </section>
+              <button
+                type="button"
+                onClick={() => setReferenceModalOpen(true)}
+                className="ide-focus inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs"
+                style={{
+                  backgroundColor: 'var(--bg-elevated)',
+                  borderColor: 'var(--border-hairline)',
+                  color: 'var(--accent-info)',
+                }}
+              >
+                <Maximize2 className="h-3 w-3" aria-hidden="true" />
+                <span>{messages.openReferenceModalLabel}</span>
+              </button>
+            </div>
           ) : null}
+
+          <div className="p-5 space-y-6 lg:flex-1 lg:overflow-y-auto">
+            {leftPaneTab === 'reference' && referenceMarkdown ? (
+              <div className="space-y-4">
+                <MarkdownContent
+                  markdown={referenceMarkdown}
+                  copyLabel={messages.copyCodeLabel}
+                  copiedLabel={messages.copiedCodeLabel}
+                />
+                {lesson.manifest.docLinks.length > 0 ? (
+                  <div
+                    className="rounded border px-3 py-2 text-[11px]"
+                    style={{
+                      backgroundColor: 'var(--bg-elevated)',
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--text-muted)',
+                    }}
+                  >
+                    <span className="font-mono-ide mr-1.5 font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      {messages.provenanceFooterPrefix}
+                    </span>
+                    <span>{lesson.manifest.docLinks.map((doc) => doc.title[locale]).join(' · ')}</span>
+                  </div>
+                ) : null}
+              </div>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center gap-2 text-xs">
+                  <span
+                    className="font-mono-ide rounded border px-2 py-0.5 uppercase"
+                    style={{
+                      backgroundColor: 'var(--bg-elevated)',
+                      borderColor: 'var(--accent-info)',
+                      color: 'var(--accent-info)',
+                    }}
+                  >
+                    {lesson.manifest.kind === 'mini-lab' ? messages.miniLabBadge : messages.lessonBadge}
+                  </span>
+                  <span className="tabular-telemetry" style={{ color: 'var(--text-muted)' }}>
+                    {lesson.manifest.estimatedMinutes} {messages.minutesUnit}
+                  </span>
+                </div>
+
+                <MarkdownContent
+                  markdown={lesson.markdown[locale]}
+                  copyLabel={messages.copyCodeLabel}
+                  copiedLabel={messages.copiedCodeLabel}
+                />
+
+                {referenceMarkdown ? (
+                  <section className="ide-card rounded-md p-3.5 space-y-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <BookOpen className="h-3.5 w-3.5" style={{ color: 'var(--accent-info)' }} aria-hidden="true" />
+                        <h2 className="font-mono-ide text-xs font-semibold uppercase" style={{ color: 'var(--text-bright)' }}>
+                          {messages.referenceCalloutTitle}
+                        </h2>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setLeftPaneTab('reference')}
+                          className="ide-focus rounded border px-2.5 py-1 text-xs font-medium"
+                          style={{
+                            backgroundColor: 'var(--bg-canvas)',
+                            borderColor: 'var(--accent-info)',
+                            color: 'var(--accent-info)',
+                          }}
+                        >
+                          {messages.referenceTabLabel}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setReferenceModalOpen(true)}
+                          className="ide-focus inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs font-medium"
+                          style={{
+                            backgroundColor: 'var(--bg-canvas)',
+                            borderColor: 'var(--border-hairline)',
+                            color: 'var(--text-bright)',
+                          }}
+                        >
+                          <Maximize2 className="h-3 w-3" aria-hidden="true" />
+                          <span>{messages.openReferenceModalLabel}</span>
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+                      {messages.referenceCalloutDesc}
+                    </p>
+                  </section>
+                ) : null}
+
+                {hints.length > 0 ? (
+                  <section className="ide-card rounded-md p-3.5 space-y-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5">
+                        <Lightbulb className="h-3.5 w-3.5" style={{ color: 'var(--accent-checkpoint)' }} aria-hidden="true" />
+                        <h2 className="font-mono-ide text-xs font-semibold uppercase" style={{ color: 'var(--accent-checkpoint)' }}>
+                          {messages.hintsLabel} ({revealedHintsCount}/{hints.length})
+                        </h2>
+                      </div>
+
+                      {revealedHintsCount < hints.length ? (
+                        <button
+                          type="button"
+                          onClick={() => setRevealedHintsCount((count) => Math.min(hints.length, count + 1))}
+                          className="ide-focus rounded border px-2.5 py-1 text-xs font-medium"
+                          style={{
+                            backgroundColor: 'var(--bg-canvas)',
+                            borderColor: 'var(--accent-checkpoint)',
+                            color: 'var(--accent-checkpoint)',
+                          }}
+                        >
+                          {messages.showHintLabel}
+                        </button>
+                      ) : null}
+                    </div>
+
+                    {revealedHintsCount > 0 ? (
+                      <ol className="space-y-2 text-xs">
+                        {hints.slice(0, revealedHintsCount).map((hint, idx) => (
+                          <li
+                            key={idx}
+                            className="rounded border px-3 py-2 leading-relaxed"
+                            style={{
+                              backgroundColor: 'var(--bg-canvas)',
+                              borderColor: 'var(--border-subtle)',
+                              color: 'var(--text-primary)',
+                            }}
+                          >
+                            <span className="font-mono-ide mr-1.5 font-semibold" style={{ color: 'var(--accent-checkpoint)' }}>
+                              #{idx + 1}
+                            </span>
+                            {hint[locale]}
+                          </li>
+                        ))}
+                      </ol>
+                    ) : null}
+                  </section>
+                ) : null}
+              </>
+            )}
+          </div>
         </article>
 
         <section
@@ -440,9 +585,31 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
                     </span>
                   ) : null}
 
+                  {referenceMarkdown ? (
+                    <button
+                      type="button"
+                      onClick={() => setReferenceModalOpen(true)}
+                      className="ide-focus inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs"
+                      style={{
+                        backgroundColor: 'var(--bg-elevated)',
+                        borderColor: 'var(--border-hairline)',
+                        color: 'var(--accent-info)',
+                      }}
+                    >
+                      <BookOpen className="h-3 w-3" aria-hidden="true" />
+                      <span>{messages.openReferenceModalLabel}</span>
+                    </button>
+                  ) : null}
+
                   <button
                     type="button"
-                    onClick={() => void workspace.resetDrafts()}
+                    onClick={() => {
+                      void workspace.resetDrafts();
+                      const starterText = lesson.starterFiles[workspace.activeFile];
+                      if (workspace.activeFile && starterText !== undefined) {
+                        lsp.syncFile(workspace.activeFile, starterText);
+                      }
+                    }}
                     className="ide-focus inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs"
                     style={{
                       backgroundColor: 'var(--bg-elevated)',
@@ -456,7 +623,13 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
 
                   <button
                     type="button"
-                    onClick={workspace.revealSolution}
+                    onClick={() => {
+                      workspace.revealSolution();
+                      const solutionText = lesson.solutionFiles[workspace.activeFile];
+                      if (workspace.activeFile && solutionText !== undefined) {
+                        lsp.syncFile(workspace.activeFile, solutionText);
+                      }
+                    }}
                     className="ide-focus inline-flex items-center gap-1 rounded border px-2.5 py-1 text-xs"
                     style={{
                       backgroundColor: 'var(--bg-elevated)',
@@ -497,7 +670,24 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
                 theme={theme}
                 language={isAzureBicep ? 'bicep' : 'csharp'}
                 ariaLabel={`Code editor for ${workspace.activeFile}`}
-                onChange={(nextValue) => workspace.updateFileContent(workspace.activeFile, nextValue)}
+                filePath={workspace.activeFile}
+                workspaceFiles={workspace.files}
+                lspStatus={lsp.status}
+                lspServerName={lsp.serverName}
+                lspInstallHint={lsp.installHint}
+                diagnostics={activeDiagnostics}
+                onRequestCompletions={lsp.requestCompletions}
+                onRequestHover={lsp.requestHover}
+                statusMessages={{
+                  lspReadyPrefix: messages.lspReadyPrefix,
+                  lspWarmingLabel: messages.lspWarmingLabel,
+                  lspFallbackLabel: messages.lspFallbackLabel,
+                  intellisenseShortcutHint: messages.intellisenseShortcutHint,
+                }}
+                onChange={(nextValue) => {
+                  workspace.updateFileContent(workspace.activeFile, nextValue);
+                  lsp.syncFile(workspace.activeFile, nextValue);
+                }}
               />
 
               {isAzureBicep ? (
@@ -520,6 +710,18 @@ export function LessonWorkspacePage({ studio }: LessonWorkspacePageProps) {
           )}
         </section>
       </main>
+
+      {referenceMarkdown ? (
+        <ReferenceModal
+          open={referenceModalOpen}
+          title={lesson.manifest.title[locale]}
+          markdown={referenceMarkdown}
+          docLinks={lesson.manifest.docLinks}
+          locale={locale}
+          messages={messages}
+          onClose={() => setReferenceModalOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import path from 'node:path';
 import { serve } from '@hono/node-server';
 import { createApp } from './app.js';
 import { ProgressStore } from './db.js';
+import { LspManager } from './lsp-manager.js';
 
 const rootDir = process.cwd();
 const coursesDir = process.env.LEARN_SANDBOX_COURSES_DIR ?? path.join(rootDir, 'courses');
@@ -11,7 +12,8 @@ const agyBin = process.env.LEARN_SANDBOX_AGY_BIN;
 const port = Number(process.env.PORT ?? 4321);
 
 const store = new ProgressStore(dbPath);
-const app = createApp({ coursesDir, store, draftsDir, agyBin });
+const lspManager = new LspManager({ coursesDir });
+const app = createApp({ coursesDir, store, draftsDir, agyBin, lspManager });
 
 // Bind strictly to 127.0.0.1 so local runners and filesystem endpoints are never exposed on the LAN.
 const server = serve(
@@ -27,8 +29,10 @@ const server = serve(
 
 function shutdown(): void {
   server.close(() => {
-    store.close();
-    process.exit(0);
+    void lspManager.disposeAll().finally(() => {
+      store.close();
+      process.exit(0);
+    });
   });
 }
 

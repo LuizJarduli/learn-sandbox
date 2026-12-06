@@ -95,8 +95,12 @@ const CODE_LESSON_DETAIL = {
     },
   },
   markdown: {
-    en: '# Value vs Reference Types\n\nFix the struct copy bug.',
-    'pt-br': '# Tipos de Valor vs Referência\n\nCorrija o bug de cópia de struct.',
+    en: '# Value vs Reference Types\n\nFix the struct copy bug.\n\n```csharp\npublic readonly record struct Money(decimal Amount);\n```',
+    'pt-br': '# Tipos de Valor vs Referência\n\nCorrija o bug de cópia de struct.\n\n```csharp\npublic readonly record struct Money(decimal Amount);\n```',
+  },
+  reference: {
+    en: '# Nullable & Struct API Reference\n\n```csharp\nstring? bio = profile.Bio?.Trim();\n```',
+    'pt-br': '# Referência de Structs & Nullable\n\n```csharp\nstring? bio = profile.Bio?.Trim();\n```',
   },
   starterFiles: { 'ProfileNormalizer.cs': '// starter code' },
   solutionFiles: { 'ProfileNormalizer.cs': '// solution code' },
@@ -190,6 +194,24 @@ describe('LessonWorkspacePage', () => {
     await waitFor(() => {
       expect(screen.getByRole('heading', { name: 'Value vs Reference Types' })).toBeInTheDocument();
     });
+
+    expect(document.querySelectorAll('a[target="_blank"]')).toHaveLength(0);
+    expect(screen.getByText('Fallback Autocomplete')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Docs & Reference' }));
+    expect(screen.getByRole('heading', { name: 'Nullable & Struct API Reference' })).toBeInTheDocument();
+
+    const copyButtons = screen.getAllByRole('button', { name: 'Copy' });
+    fireEvent.click(copyButtons[0]!);
+    expect(screen.getByRole('button', { name: 'Copied' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('tab', { name: 'Lesson' }));
+    expect(screen.getByRole('heading', { name: 'Value vs Reference Types' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getAllByRole('button', { name: 'Docs Modal' })[0]!);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Reveal Hint' }));
     expect(screen.getByText('Return the updated struct.')).toBeInTheDocument();

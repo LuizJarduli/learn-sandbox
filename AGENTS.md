@@ -31,7 +31,8 @@
 1. **Localhost-Only & Safe Subprocesses:** Bind Hono strictly to `127.0.0.1`. Validate every filesystem segment with `resolveSafeChildPath`. Never invoke `dotnet`, `az`, or `agy` via shell interpolation.
 2. **Code Elegance & Zero Redundant Comments:** Write self-explanatory English code; comment only non-obvious branches, invariants, or trade-offs (`.agents/rules/code-elegance.md`).
 3. **Darcula Visual Fidelity:** Follow JetBrains / Android Studio Darcula typography (`JetBrains Mono` + `IBM Plex Sans`) and semantic palette in `DESIGN.md`.
-4. **Canonical Vocabulary & Bilingual Discipline:** Use exact domain terms from `CONTEXT.md` (`Track`, `Tier`, `Unit`, `Lesson`, `Mini-Lab`, `Checkpoint Exam`, `Spaced Review`, `Source`, `Notebook`, `Expansion Draft`) and keep technical terms in English across `en` and `pt-br` prose.
+4. **Canonical Vocabulary & Bilingual Discipline:** Use exact domain terms from `CONTEXT.md` (`Track`, `Tier`, `Unit`, `Lesson`, `Reference Sheet`, `Mini-Lab`, `Checkpoint Exam`, `Spaced Review`, `Source`, `Notebook`, `Expansion Draft`) and keep technical terms in English across `en` and `pt-br` prose.
+5. **Self-Contained In-App Reference & Real IDE IntelliSense:** The learner is a busy engineer who will not click out to external docs. Every Lesson must remain self-contained via **Lesson | Docs & Reference** tabs and a **Centered Reference Modal** backed by bilingual **Reference Sheets** (`reference.en.md` / `reference.pt-br.md`) with copy-pasteable official-doc digests, tables, and signatures; `docLinks` in `lesson.yaml` are optional provenance metadata only (never an external-homework UI block). Every code editor (`LessonWorkspacePage` and `CheckpointExamPage`) provides real local LSP IntelliSense (`roslyn-ls` / `bicep-ls`) with `@codemirror/autocomplete` + `@codemirror/lint` fallback.
 
 ## Rules
 | File | Loaded when |

@@ -11,9 +11,24 @@ export interface LessonDiskBundle {
     en: string;
     'pt-br': string;
   };
+  reference: {
+    en: string;
+    'pt-br': string;
+  } | null;
   starterFiles: Record<string, string>;
   solutionFiles: Record<string, string>;
   testFiles: Record<string, string>;
+}
+
+async function readOptionalFile(filePath: string): Promise<string | null> {
+  try {
+    return await fs.readFile(filePath, 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
+      return null;
+    }
+    throw error;
+  }
 }
 
 async function readDirectoryFiles(dirPath: string): Promise<Record<string, string>> {
@@ -70,13 +85,22 @@ export async function loadLessonDiskBundle(
     );
   }
 
-  const [enMarkdown, ptBrMarkdown, starterFiles, solutionFiles, testFiles] = await Promise.all([
-    fs.readFile(path.join(lessonDir, 'content.en.md'), 'utf8'),
-    fs.readFile(path.join(lessonDir, 'content.pt-br.md'), 'utf8'),
-    readDirectoryFiles(path.join(lessonDir, 'starter')),
-    readDirectoryFiles(path.join(lessonDir, 'solution')),
-    readDirectoryFiles(path.join(lessonDir, 'tests')),
-  ]);
+  const [enMarkdown, ptBrMarkdown, enReference, ptBrReference, starterFiles, solutionFiles, testFiles] =
+    await Promise.all([
+      fs.readFile(path.join(lessonDir, 'content.en.md'), 'utf8'),
+      fs.readFile(path.join(lessonDir, 'content.pt-br.md'), 'utf8'),
+      readOptionalFile(path.join(lessonDir, 'reference.en.md')),
+      readOptionalFile(path.join(lessonDir, 'reference.pt-br.md')),
+      readDirectoryFiles(path.join(lessonDir, 'starter')),
+      readDirectoryFiles(path.join(lessonDir, 'solution')),
+      readDirectoryFiles(path.join(lessonDir, 'tests')),
+    ]);
+
+  if ((enReference === null) !== (ptBrReference === null)) {
+    throw new Error(
+      `Lesson "${trackId}/${unitId}/${lessonId}" must provide both reference.en.md and reference.pt-br.md`,
+    );
+  }
 
   return {
     manifest,
@@ -84,6 +108,13 @@ export async function loadLessonDiskBundle(
       en: enMarkdown,
       'pt-br': ptBrMarkdown,
     },
+    reference:
+      enReference !== null && ptBrReference !== null
+        ? {
+            en: enReference,
+            'pt-br': ptBrReference,
+          }
+        : null,
     starterFiles,
     solutionFiles,
     testFiles,

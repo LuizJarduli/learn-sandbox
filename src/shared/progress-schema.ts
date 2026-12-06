@@ -92,7 +92,7 @@ export const ProgressOverviewSchema = z.object({
 export type ProgressOverview = z.infer<typeof ProgressOverviewSchema>;
 
 export const ToolStatusSchema = z.object({
-  name: z.enum(['dotnet', 'azBicep', 'agy']),
+  name: z.enum(['dotnet', 'azBicep', 'agy', 'csharpLs', 'bicepLs']),
   available: z.boolean(),
   version: z.string().nullable(),
   requiredFor: z.string(),

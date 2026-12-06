@@ -57,7 +57,7 @@ export const LessonManifestSchema = z.object({
   title: LocalizedTextSchema,
   summary: LocalizedTextSchema,
   estimatedMinutes: z.number().int().positive().max(120),
-  docLinks: z.array(DocLinkSchema).min(1),
+  docLinks: z.array(DocLinkSchema).default([]),
   hints: z.array(LocalizedTextSchema).default([]),
   concepts: z.array(z.string().min(1)).default([]),
   sourceIds: z.array(z.string().min(1)).default([]),
@@ -77,6 +77,10 @@ export interface LessonDetail {
     en: string;
     'pt-br': string;
   };
+  reference: {
+    en: string;
+    'pt-br': string;
+  } | null;
   starterFiles: Record<string, string>;
   solutionFiles: Record<string, string>;
   savedDrafts: Record<string, string>;

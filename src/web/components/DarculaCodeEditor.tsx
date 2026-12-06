@@ -1,11 +1,45 @@
 import { useEffect, useRef } from 'react';
+import {
+  autocompletion,
+  closeBrackets,
+  closeBracketsKeymap,
+  completionKeymap,
+  snippetCompletion,
+  type Completion,
+  type CompletionContext,
+  type CompletionResult,
+} from '@codemirror/autocomplete';
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
-import { HighlightStyle, StreamLanguage, syntaxHighlighting } from '@codemirror/language';
+import {
+  bracketMatching,
+  HighlightStyle,
+  indentOnInput,
+  StreamLanguage,
+  syntaxHighlighting,
+} from '@codemirror/language';
 import { csharp, kotlin } from '@codemirror/legacy-modes/mode/clike';
+import { lintGutter, setDiagnostics, type Diagnostic } from '@codemirror/lint';
 import { Compartment, EditorState } from '@codemirror/state';
-import { EditorView, keymap, lineNumbers } from '@codemirror/view';
+import {
+  EditorView,
+  highlightActiveLine,
+  highlightActiveLineGutter,
+  hoverTooltip,
+  keymap,
+  lineNumbers,
+} from '@codemirror/view';
 import { tags } from '@lezer/highlight';
+import type { LspCompletionItem, LspDiagnostic, LspSessionStatus } from '../../shared/lsp-schema.js';
 import type { ThemeMode } from '../../shared/progress-schema.js';
+import { getFallbackCompletions } from '../editor/fallback-completions.js';
+import type { LspCompletionQuery, LspHoverQuery } from '../hooks/useLspSession.js';
+
+export interface EditorStatusMessages {
+  lspReadyPrefix: string;
+  lspWarmingLabel: string;
+  lspFallbackLabel: string;
+  intellisenseShortcutHint: string;
+}
 
 interface DarculaCodeEditorProps {
   value: string;
@@ -13,7 +47,23 @@ interface DarculaCodeEditorProps {
   language?: 'csharp' | 'bicep';
   ariaLabel: string;
   onChange: (nextValue: string) => void;
+  filePath?: string;
+  workspaceFiles?: Record<string, string>;
+  lspStatus?: LspSessionStatus;
+  lspServerName?: string | null;
+  lspInstallHint?: string | null;
+  diagnostics?: LspDiagnostic[];
+  onRequestCompletions?: (query: LspCompletionQuery) => Promise<LspCompletionItem[]>;
+  onRequestHover?: (query: LspHoverQuery) => Promise<string | null>;
+  statusMessages?: EditorStatusMessages;
 }
+
+const DEFAULT_STATUS_MESSAGES: EditorStatusMessages = {
+  lspReadyPrefix: 'LSP',
+  lspWarmingLabel: 'Warming LSP...',
+  lspFallbackLabel: 'Fallback Autocomplete',
+  intellisenseShortcutHint: 'Ctrl+Space autocomplete · Hover for types',
+};
 
 const darculaHighlight = HighlightStyle.define([
   { tag: [tags.keyword, tags.operatorKeyword, tags.modifier], color: '#CC7832', fontWeight: '600' },
@@ -76,18 +126,54 @@ function buildEditorTheme(mode: ThemeMode) {
   );
 }
 
+function toCodeMirrorCompletion(item: LspCompletionItem): Completion {
+  const base: Completion = {
+    label: item.label,
+    type: item.kind,
+    detail: item.detail,
+    info: item.documentation,
+  };
+  if (item.isSnippet && item.insertText) {
+    return snippetCompletion(item.insertText, base);
+  }
+  if (item.insertText && item.insertText !== item.label) {
+    return { ...base, apply: item.insertText };
+  }
+  return base;
+}
+
 export function DarculaCodeEditor({
   value,
   theme,
   language = 'csharp',
   ariaLabel,
   onChange,
+  filePath = '',
+  workspaceFiles = {},
+  lspStatus = 'fallback',
+  lspServerName = null,
+  lspInstallHint = null,
+  diagnostics = [],
+  onRequestCompletions,
+  onRequestHover,
+  statusMessages = DEFAULT_STATUS_MESSAGES,
 }: DarculaCodeEditorProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const themeCompartmentRef = useRef(new Compartment());
+
   const onChangeRef = useRef(onChange);
   onChangeRef.current = onChange;
+  const filePathRef = useRef(filePath);
+  filePathRef.current = filePath;
+  const workspaceFilesRef = useRef(workspaceFiles);
+  workspaceFilesRef.current = workspaceFiles;
+  const lspStatusRef = useRef(lspStatus);
+  lspStatusRef.current = lspStatus;
+  const onRequestCompletionsRef = useRef(onRequestCompletions);
+  onRequestCompletionsRef.current = onRequestCompletions;
+  const onRequestHoverRef = useRef(onRequestHover);
+  onRequestHoverRef.current = onRequestHover;
 
   useEffect(() => {
     const parent = containerRef.current;
@@ -98,12 +184,108 @@ export function DarculaCodeEditor({
       syntaxHighlighting(theme === 'darcula' ? darculaHighlight : intellijLightHighlight),
     ];
 
+    const completionSource = async (context: CompletionContext): Promise<CompletionResult | null> => {
+      const word = context.matchBefore(/[A-Za-z_@][A-Za-z0-9_]*/);
+      const beforePos = word ? word.from : context.pos;
+      const charBefore = beforePos > 0 ? context.state.doc.sliceString(beforePos - 1, beforePos) : '';
+      const afterDot = charBefore === '.' || charBefore === ':';
+      const afterDecorator = charBefore === '@';
+
+      if (!context.explicit && !word && !afterDot && !afterDecorator) {
+        return null;
+      }
+
+      const lineObj = context.state.doc.lineAt(context.pos);
+      const line = lineObj.number - 1;
+      const character = context.pos - lineObj.from;
+      const triggerCharacter =
+        context.pos > 0 && ['.', '@', ':'].includes(context.state.doc.sliceString(context.pos - 1, context.pos))
+          ? context.state.doc.sliceString(context.pos - 1, context.pos)
+          : undefined;
+
+      let lspItems: LspCompletionItem[] = [];
+      if (lspStatusRef.current === 'ready' && onRequestCompletionsRef.current && filePathRef.current) {
+        const abortController = new AbortController();
+        context.addEventListener('abort', () => abortController.abort());
+        lspItems = await onRequestCompletionsRef.current({
+          filePath: filePathRef.current,
+          content: context.state.doc.toString(),
+          line,
+          character,
+          triggerCharacter,
+          signal: abortController.signal,
+        });
+      }
+
+      const items =
+        lspItems.length > 0
+          ? lspItems
+          : getFallbackCompletions(language, workspaceFilesRef.current, afterDot);
+
+      if (items.length === 0) return null;
+
+      return {
+        from: word ? word.from : context.pos,
+        options: items.map(toCodeMirrorCompletion),
+        validFor: /^[A-Za-z_@][A-Za-z0-9_]*$/,
+      };
+    };
+
+    const hoverExt = hoverTooltip(
+      async (view, pos) => {
+        if (lspStatusRef.current !== 'ready' || !onRequestHoverRef.current || !filePathRef.current) {
+          return null;
+        }
+        const lineObj = view.state.doc.lineAt(pos);
+        const contents = await onRequestHoverRef.current({
+          filePath: filePathRef.current,
+          content: view.state.doc.toString(),
+          line: lineObj.number - 1,
+          character: pos - lineObj.from,
+        });
+        if (!contents) return null;
+
+        const wordRange = view.state.wordAt(pos) ?? { from: pos, to: pos };
+        return {
+          pos: wordRange.from,
+          end: wordRange.to,
+          above: true,
+          create() {
+            const dom = document.createElement('div');
+            dom.className = 'cm-lsp-hover';
+            dom.textContent = contents;
+            return { dom };
+          },
+        };
+      },
+      { hideOnChange: true },
+    );
+
     const state = EditorState.create({
       doc: value,
       extensions: [
         lineNumbers(),
+        highlightActiveLine(),
+        highlightActiveLineGutter(),
+        bracketMatching(),
+        closeBrackets(),
+        indentOnInput(),
         history(),
-        keymap.of([...defaultKeymap, ...historyKeymap, indentWithTab]),
+        lintGutter(),
+        autocompletion({
+          override: [completionSource],
+          activateOnTyping: true,
+          icons: true,
+          maxRenderedOptions: 40,
+        }),
+        hoverExt,
+        keymap.of([
+          ...closeBracketsKeymap,
+          ...completionKeymap,
+          ...defaultKeymap,
+          ...historyKeymap,
+          indentWithTab,
+        ]),
         StreamLanguage.define(language === 'bicep' ? kotlin : csharp),
         EditorView.contentAttributes.of({ 'aria-label': ariaLabel }),
         themeCompartmentRef.current.of(themeExt),
@@ -146,11 +328,87 @@ export function DarculaCodeEditor({
     }
   }, [value]);
 
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view) return;
+    const doc = view.state.doc;
+    const cmDiagnostics: Diagnostic[] = diagnostics.map((diag) => {
+      const startLineNum = Math.min(Math.max(1, diag.line + 1), doc.lines);
+      const startLine = doc.line(startLineNum);
+      const from = Math.min(startLine.from + Math.max(0, diag.column), startLine.to);
+      const endLineNum = Math.min(Math.max(startLineNum, diag.endLine + 1), doc.lines);
+      const endLine = doc.line(endLineNum);
+      const rawTo = endLine.from + Math.max(0, diag.endColumn);
+      const to = Math.max(from, Math.min(rawTo, endLine.to));
+      return {
+        from,
+        to: to === from && from < doc.length ? from + 1 : to,
+        severity: diag.severity === 'warning' ? 'warning' : diag.severity === 'info' ? 'info' : 'error',
+        message: diag.code ? `${diag.code}: ${diag.message}` : diag.message,
+      };
+    });
+    view.dispatch(setDiagnostics(view.state, cmDiagnostics));
+  }, [diagnostics, value]);
+
+  const errorCount = diagnostics.filter((item) => item.severity === 'error').length;
+  const warningCount = diagnostics.filter((item) => item.severity === 'warning').length;
+
+  const lspLabel =
+    lspStatus === 'ready'
+      ? `${statusMessages.lspReadyPrefix}: ${lspServerName ?? language}`
+      : lspStatus === 'warming'
+        ? statusMessages.lspWarmingLabel
+        : statusMessages.lspFallbackLabel;
+
+  const lspColor =
+    lspStatus === 'ready'
+      ? 'var(--accent-pass-bright)'
+      : lspStatus === 'warming'
+        ? 'var(--accent-checkpoint)'
+        : 'var(--text-muted)';
+
   return (
-    <div
-      ref={containerRef}
-      className="h-[340px] w-full overflow-hidden border-b"
-      style={{ borderColor: 'var(--border-hairline)' }}
-    />
+    <div className="flex flex-col">
+      <div
+        ref={containerRef}
+        className="h-[340px] w-full overflow-hidden border-b"
+        style={{ borderColor: 'var(--border-hairline)' }}
+      />
+      <div
+        className="font-mono-ide flex flex-wrap items-center justify-between gap-2 border-b px-3 py-1 text-[11px]"
+        style={{
+          backgroundColor: 'var(--bg-tool)',
+          borderColor: 'var(--border-hairline)',
+          color: 'var(--text-muted)',
+        }}
+      >
+        <div className="flex items-center gap-3">
+          <span className="inline-flex items-center gap-1.5" style={{ color: lspColor }}>
+            <span
+              className="inline-block h-1.5 w-1.5 rounded-full"
+              style={{ backgroundColor: lspColor }}
+              aria-hidden="true"
+            />
+            <span>{lspLabel}</span>
+          </span>
+          {lspStatus === 'fallback' && lspInstallHint ? (
+            <span className="hidden xl:inline" title={lspInstallHint}>
+              {lspInstallHint}
+            </span>
+          ) : (
+            <span className="hidden sm:inline">{statusMessages.intellisenseShortcutHint}</span>
+          )}
+        </div>
+
+        <div className="tabular-telemetry flex items-center gap-3">
+          <span style={{ color: errorCount > 0 ? 'var(--accent-error)' : 'var(--text-muted)' }}>
+            {errorCount} {errorCount === 1 ? 'error' : 'errors'}
+          </span>
+          <span style={{ color: warningCount > 0 ? 'var(--accent-checkpoint)' : 'var(--text-muted)' }}>
+            {warningCount} {warningCount === 1 ? 'warn' : 'warns'}
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }

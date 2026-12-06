@@ -121,6 +121,19 @@ export interface StudioMessages {
   validationReportTitle: string;
   diffSummaryTitle: string;
   liveStreamTitle: string;
+  lessonTabLabel: string;
+  referenceTabLabel: string;
+  openReferenceModalLabel: string;
+  closeModalLabel: string;
+  referenceCalloutTitle: string;
+  referenceCalloutDesc: string;
+  copyCodeLabel: string;
+  copiedCodeLabel: string;
+  lspReadyPrefix: string;
+  lspWarmingLabel: string;
+  lspFallbackLabel: string;
+  intellisenseShortcutHint: string;
+  provenanceFooterPrefix: string;
 }
 
 const MESSAGES: Record<Locale, StudioMessages> = {
@@ -245,6 +258,19 @@ const MESSAGES: Record<Locale, StudioMessages> = {
     validationReportTitle: 'Automated Draft Validation',
     diffSummaryTitle: 'Staged File Diff',
     liveStreamTitle: 'Expansion Draft Stream',
+    lessonTabLabel: 'Lesson',
+    referenceTabLabel: 'Docs & Reference',
+    openReferenceModalLabel: 'Docs Modal',
+    closeModalLabel: 'Close',
+    referenceCalloutTitle: 'In-App Docs & API Reference',
+    referenceCalloutDesc: 'Browse signatures, tables, and copy-paste snippets right here without leaving the studio.',
+    copyCodeLabel: 'Copy',
+    copiedCodeLabel: 'Copied',
+    lspReadyPrefix: 'LSP',
+    lspWarmingLabel: 'Warming LSP...',
+    lspFallbackLabel: 'Fallback Autocomplete',
+    intellisenseShortcutHint: 'Ctrl+Space autocomplete · Hover for types',
+    provenanceFooterPrefix: 'Sources distilled:',
   },
   'pt-br': {
     brandTitle: 'learn-sandbox',
@@ -367,6 +393,19 @@ const MESSAGES: Record<Locale, StudioMessages> = {
     validationReportTitle: 'Validação Automática do Draft',
     diffSummaryTitle: 'Diff de Arquivos',
     liveStreamTitle: 'Stream do Expansion Draft',
+    lessonTabLabel: 'Lesson',
+    referenceTabLabel: 'Docs & Referência',
+    openReferenceModalLabel: 'Abrir Docs',
+    closeModalLabel: 'Fechar',
+    referenceCalloutTitle: 'Docs & Referência Integrada',
+    referenceCalloutDesc: 'Consulte assinaturas, tabelas e exemplos copiáveis aqui dentro, sem precisar abrir docs externos.',
+    copyCodeLabel: 'Copiar',
+    copiedCodeLabel: 'Copiado',
+    lspReadyPrefix: 'LSP',
+    lspWarmingLabel: 'Aquecendo LSP...',
+    lspFallbackLabel: 'Autocomplete Local',
+    intellisenseShortcutHint: 'Ctrl+Space autocomplete · Hover para tipos',
+    provenanceFooterPrefix: 'Fontes consolidadas:',
   },
 };
 
